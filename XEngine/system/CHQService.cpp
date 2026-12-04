@@ -188,6 +188,12 @@ void CHQService::OnSessionState(SessionState state, const std::string& strMessag
 std::string CHQService::GetQueryKey(const CRequest& req) const
 {
 	_TyRequest type = req.GetType();
+	if (_TyRequest::MARKET_STOCK_SCREEN_QUERY == type)
+	{
+		return req.GetTypeName() + ":" + req.GetExtraData("breakout_days") + ":" +
+			req.GetExtraData("minimum_volume_ratio") + ":" + req.GetExtraData("exclude_st") + ":" +
+			req.GetExtraData("sort_by_volume_ratio");
+	}
 	if (_TyRequest::MARKET_QUOTE_QUERY == type)
 	{
 		return req.GetTypeName() + ":" + req.GetExtraData("security");
@@ -801,6 +807,27 @@ int CHQService::HandleClientDisconnected(net::_TyConnectionId id)
 		}
 	}
 	return 1;
+}
+
+bool CHQService::QueryStockScreen(CRequest&& req, _TyQueryHandler&& handler)
+{
+	req.SetType(_TyRequest::MARKET_STOCK_SCREEN_QUERY);
+	return HandleQueryHQRequest(-1, req, std::move(handler));
+}
+
+bool CHQService::QuerySecurities(_TyQueryHandler&& handler)
+{
+	CRequest request;
+	request.SetType(_TyRequest::MARKET_SECURITIES_QUERY);
+	return HandleQueryHQRequest(-1, request, std::move(handler));
+}
+
+bool CHQService::QueryQuote(const CSecurity& security, _TyQueryHandler&& handler)
+{
+	CRequest request;
+	request.SetType(_TyRequest::MARKET_QUOTE_QUERY);
+	request.SetExtraData("security", security.String());
+	return HandleQueryHQRequest(-1, request, std::move(handler));
 }
 
 bool CHQService::QueryBars(const CQuoteInfo& quote, std::int64_t begin, std::int64_t end, _TyQueryHandler&& handler)

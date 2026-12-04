@@ -1,6 +1,7 @@
 // Offline transport for exercising the real CHQService state machine.
 // This executable never links or starts the production Session implementation.
 #include "../CHQService.h"
+#include "../../ai/CAIService.h"
 #include "../CSession.h"
 #include "../../network/CNetTools.h"
 #include "../../request/RequestCenter.h"
@@ -130,6 +131,303 @@ public:
 			Check(1 == subscriptions.RemoveSubscriber(strategy).size(), "last typed subscriber releases upstream");
 		}
 		CSession session(CLoginInfo{});
+		{
+			CHQService market(&session);
+			CAIService ai(market);
+			CRequest question;
+			question.SetId(1001);
+			question.SetConnectionId(7070);
+			question.SetType(_TyRequest::AI_CHAT);
+			request::ai::ChatRequest chat;
+			chat.set_request_id("1001");
+			chat.set_text("600519");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			Check(!sent.empty() && _TyRequest::MARKET_QUOTE_QUERY == sent.back().GetType(), "AI sends quote request");
+			Check("600519.SSE" == sent.back().GetExtraData("security"), "AI routes selected security");
+
+			CRequest marketReply;
+			marketReply.SetId(sent.back().GetId());
+			marketReply.SetType(_TyRequest::MARKET_QUOTE_QUERY);
+			_TyQueryResponse data;
+			_TyQuoteData* pQuote = data.mutable_quote();
+			pQuote->mutable_security()->set_symbol("600519");
+			pQuote->mutable_security()->set_exchange(hqmarket::market::v1::SSE);
+			pQuote->set_last_price(12345);
+			pQuote->set_pre_close(12000);
+			pQuote->set_price_scale(2);
+			marketReply.SetData(data);
+			Check(market.OnReply(marketReply), "AI quote response routed");
+			Check(!responses.empty() && 7070 == responseIds.back() && 1001 == responses.back().GetId(), "AI result returns to requester");
+			const request::ai::ChatResponse& result = responses.back().GetData().ai_chat_response();
+			Check("1001" == result.conversation_id() && result.result().has_quote_detail(), "AI result type and session");
+			Check(123.45 == result.result().quote_detail().last_price(), "AI quote price is decoded");
+
+			question.SetId(1002);
+			chat.set_request_id("1002");
+			chat.set_conversation_id("1001");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			marketReply.SetId(sent.back().GetId());
+			CRequest cancel;
+			cancel.SetConnectionId(7070);
+			cancel.SetType(_TyRequest::AI_CANCEL);
+			request::ai::CancelRequest cancelData;
+			cancelData.set_request_id("1002");
+			cancelData.set_conversation_id("1001");
+			cancel.SetData(cancelData);
+			ai.OnRequest(cancel);
+			responses.clear();
+			responseIds.clear();
+			Check(market.OnReply(marketReply) && responses.empty(), "cancelled AI result is discarded");
+			sent.clear();
+		}
+		{
+			CHQService market(&session);
+			CAIService ai(market, [](const std::string& text, const std::string& previousCode, CAIService::_TyPlanHandler&& handler)
+			{
+				if ("Quote Example Stock" == text)
+				{
+					Check(previousCode.empty(), "new conversation starts without a security");
+					handler(R"({"tool":"query_quote","arguments":{"security":"Example Stock"}})", true);
+				}
+				else
+				{
+					Check("600519" == previousCode, "follow-up receives verified security");
+					if ("Draft crossover" == text)
+					{
+						handler(R"({"tool":"draft_dual_ma","arguments":{"security":"600519","short_window":5,"long_window":20,"bar_period":"1d","buy_value":100}})", true);
+					}
+					else if ("Draft invalid crossover 600519 行情策略" == text)
+					{
+						handler(R"({"tool":"draft_dual_ma","arguments":{"security":"600519","short_window":20,"long_window":5,"bar_period":"1d","buy_value":100}})", true);
+					}
+					else
+					{
+						handler(R"({"tool":"query_quote","arguments":{"security":"000001"}})", true);
+					}
+				}
+				return true;
+			});
+
+			CRequest question;
+			question.SetId(1010);
+			question.SetConnectionId(7070);
+			question.SetType(_TyRequest::AI_CHAT);
+			request::ai::ChatRequest chat;
+			chat.set_request_id("1010");
+			chat.set_text("Quote Example Stock");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			Check(!sent.empty() && _TyRequest::MARKET_SECURITIES_QUERY == sent.back().GetType(), "AI resolves model name using market directory");
+
+			CRequest directory;
+			directory.SetId(sent.back().GetId());
+			directory.SetType(sent.back().GetType());
+			_TySecurityList list;
+			hqmarket::market::v1::SecurityInfo* pInfo = list.add_securities();
+			pInfo->set_name("Example Stock");
+			pInfo->mutable_security()->set_symbol("600519");
+			pInfo->mutable_security()->set_exchange(hqmarket::market::v1::SSE);
+			directory.SetData(list);
+			Check(market.OnReply(directory) && "600519.SSE" == sent.back().GetExtraData("security"), "verified name resolves to code");
+
+			CRequest quoteReply;
+			quoteReply.SetId(sent.back().GetId());
+			quoteReply.SetType(sent.back().GetType());
+			_TyQuoteData quoteData;
+			quoteData.mutable_security()->CopyFrom(pInfo->security());
+			quoteData.set_last_price(12345);
+			quoteData.set_price_scale(2);
+			quoteReply.SetData(quoteData);
+			Check(market.OnReply(quoteReply) && !responses.empty(), "named AI quote returns");
+			Check("Example Stock" == responses.back().GetData().ai_chat_response().result().quote_detail().quote().security().name(), "quote retains verified name");
+
+			question.SetId(1011);
+			chat.set_request_id("1011");
+			chat.set_conversation_id("1010");
+			chat.set_text("What is its price now?");
+			question.SetData(chat);
+			std::size_t requests = sent.size();
+			ai.OnRequest(question);
+			Check(requests == sent.size(), "unmentioned and unverified model code is rejected");
+			Check(!responses.back().GetData().ai_chat_response().has_result(), "invalid model result becomes clarification");
+
+			question.SetId(1012);
+			chat.set_request_id("1012");
+			chat.set_text("Draft crossover");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			const request::ai::Result& result = responses.back().GetData().ai_chat_response().result();
+			Check(result.has_strategy_draft() && "600519" == result.strategy_draft().security().code(), "draft references verified quote security");
+			Check("1d" == result.strategy_draft().parameters().at("bar_period"), "draft preserves requested period");
+			Check(requests == sent.size(), "draft performs no upstream action for verified security");
+
+			question.SetId(1013);
+			chat.set_request_id("1013");
+			chat.set_text("Draft invalid crossover 600519 行情策略");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			Check(!responses.back().GetData().ai_chat_response().has_result(), "invalid window order is rejected");
+			sent.clear();
+			responses.clear();
+			responseIds.clear();
+		}
+		{
+			CHQService market(&session);
+			CAIService ai(market, [](const std::string& text, const std::string&, CAIService::_TyPlanHandler&& handler)
+			{
+				if ("exclude ST" == text)
+				{
+					handler(R"({"tool":"screen_stocks","arguments":{"exclude_st":true}})", true);
+				}
+				else if ("draft second" == text)
+				{
+					handler(R"({"tool":"draft_dual_ma","arguments":{"security":"#2","short_window":5,"long_window":20,"bar_period":"1d","buy_value":100}})", true);
+				}
+				else if ("volume ratio two" == text)
+				{
+					handler(R"({"tool":"screen_stocks","arguments":{"minimum_volume_ratio":2}})", true);
+				}
+				else
+				{
+					handler(R"({"tool":"screen_stocks","arguments":{"breakout_days":20,"needs_volume_threshold":true}})", true);
+				}
+				return true;
+			});
+			CRequest question;
+			question.SetType(_TyRequest::AI_CHAT);
+			question.SetConnectionId(7070);
+			request::ai::ChatRequest chat;
+			question.SetId(1020);
+			chat.set_request_id("1020");
+			chat.set_text("Breakout with volume");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			Check(sent.empty() && !responses.back().GetData().ai_chat_response().has_result(), "screen asks for missing volume threshold");
+			question.SetId(1019);
+			chat.set_request_id("1019");
+			chat.set_conversation_id("1020");
+			chat.set_text("volume ratio two");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			Check(!sent.empty() && _TyRequest::MARKET_STOCK_SCREEN_QUERY == sent.back().GetType(), "screen request routes to HQMarket");
+			Check("20" == sent.back().GetExtraData("breakout_days"), "screen sends the requested window");
+			CRequest upstream;
+			upstream.SetType(_TyRequest::MARKET_STOCK_SCREEN_QUERY);
+			upstream.SetId(sent.back().GetId());
+			upstream.SetExtraData("screen_rows", CRequest::_TyExtraRows{
+				{ { "code", "600519" }, { "exchange", "SSE" } },
+				{ { "code", "000001" }, { "exchange", "SZSE" } }
+			});
+			upstream.SetExtraData("match_count", "2");
+			upstream.SetExtraData("missing_data_count", "1");
+			upstream.SetExtraData("universe_count", "3");
+			upstream.SetExtraData("data_time_ms", "1234");
+			Check(market.OnReply(upstream), "screen result routes back to the conversation");
+			Check(responses.back().GetData().ai_chat_response().result().stock_list().rows_size() == 2, "screen rows reach the client");
+
+			question.SetId(1021);
+			chat.set_request_id("1021");
+			chat.set_conversation_id("1020");
+			chat.set_result_id("1019");
+			chat.set_text("exclude ST");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			Check("20" == sent.back().GetExtraData("breakout_days") && "1" == sent.back().GetExtraData("exclude_st"),
+				"follow-up merges previous and new constraints");
+			upstream.SetId(sent.back().GetId());
+			Check(market.OnReply(upstream), "refined results route back");
+
+			question.SetId(1022);
+			chat.set_request_id("1022");
+			chat.set_result_id("1021");
+			chat.set_text("draft second");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			Check("000001" == responses.back().GetData().ai_chat_response().result().strategy_draft().security().code(),
+				"draft uses the second security in the named result");
+			sent.clear();
+			responses.clear();
+			responseIds.clear();
+		}
+		{
+			CHQService market(&session);
+			std::uint64_t version = 1;
+			CAIService ai(market, {}, [&version](net::_TyConnectionId connection, const _TyAccount& account) -> std::optional<CAIService::_TyPositionBook>
+			{
+				if ((7070 != connection) || (_TyAccount{ 1, "000123" } != account))
+				{
+					return std::nullopt;
+				}
+				CAIService::_TyPositionBook book;
+				book.m_version = version;
+				book.m_epoch = 1;
+				book.m_time = 100;
+				trade::CPosition& stock = book.m_positions.emplace_back();
+				stock.m_security = "600519.SSE";
+				stock.m_total = 100;
+				stock.m_cost = 100000;
+				return book;
+			});
+
+			CRequest question;
+			question.SetId(1050);
+			question.SetConnectionId(7070);
+			question.SetType(_TyRequest::AI_CHAT);
+			request::ai::ChatRequest chat;
+			chat.set_request_id("1050");
+			chat.set_text("分析持仓");
+			question.SetData(chat);
+			WriteAccountIdentity({ 1, "000999" }, question);
+			ai.OnRequest(question);
+			Check(sent.empty() && !responses.back().GetData().ai_chat_response().has_result(), "position lookup rejects an unowned account");
+
+			question.SetId(1051);
+			chat.set_request_id("1051");
+			chat.set_conversation_id("1050");
+			question.SetData(chat);
+			WriteAccountIdentity({ 1, "000123" }, question);
+			ai.OnRequest(question);
+			Check(!sent.empty() && "600519.SSE" == sent.back().GetExtraData("security"), "owned position is marked from HQMarket");
+			CRequest quoteReply;
+			quoteReply.SetId(sent.back().GetId());
+			quoteReply.SetType(_TyRequest::MARKET_QUOTE_QUERY);
+			_TyQuoteData quoteData;
+			quoteData.mutable_security()->set_symbol("600519");
+			quoteData.mutable_security()->set_exchange(hqmarket::market::v1::SSE);
+			quoteData.set_exchange_time_ms(120);
+			quoteData.set_last_price(1234);
+			quoteData.set_price_scale(2);
+			quoteReply.SetData(quoteData);
+			Check(market.OnReply(quoteReply), "position mark is correlated");
+			const request::ai::PositionSummary& summary = responses.back().GetData().ai_chat_response().result().position_summary();
+			Check(1 == summary.rows_size() && 1234 == summary.market_value() && 234 == summary.profit_loss(), "position value and P/L use share quantity and cent cost");
+			Check(100 == summary.rows(0).weight_percent() && "****0123" == summary.account_label(), "weight and masked account are returned");
+
+			question.SetId(1052);
+			chat.set_request_id("1052");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			quoteReply.SetId(sent.back().GetId());
+			++version;
+			Check(market.OnReply(quoteReply) && !responses.back().GetData().ai_chat_response().has_result(), "changed position snapshot is rejected");
+
+			question.SetId(1053);
+			chat.set_request_id("1053");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			quoteReply.SetId(sent.back().GetId());
+			quoteData.set_stale(true);
+			quoteReply.SetData(quoteData);
+			Check(market.OnReply(quoteReply), "stale quote completes position analysis");
+			const request::ai::PositionSummary& partial = responses.back().GetData().ai_chat_response().result().position_summary();
+			Check(1 == partial.rows_size() && 1 == partial.unpriced_count() && !partial.has_market_value() &&
+				!partial.rows(0).has_weight_percent(), "stale quote cannot produce position totals or weights");
+			sent.clear();
+			responses.clear();
+			responseIds.clear();
+		}
 		{
 			CHQService market(&session);
 			market.Subscribe(HQOrigin::Strategy, 7070, { quote });

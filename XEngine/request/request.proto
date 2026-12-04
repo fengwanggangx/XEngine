@@ -3,6 +3,7 @@ syntax = "proto3";
 package request;
 
 import "v1/market.proto";
+import "ai.proto";
 
 enum RequestType {
     reserved 2, 4, 5, 7;
@@ -25,10 +26,13 @@ enum RequestType {
     STRATEGY_STOP = 27;
     STRATEGY_ACTION = 28;
     TRADE_EXECUTION_RULES_QUERY = 67;
+    AI_CHAT = 68;
+    AI_CANCEL = 69;
     MARKET_SUBSCRIBE = 40;
     MARKET_UNSUBSCRIBE = 41;
     MARKET_QUOTE_QUERY = 42;
     MARKET_BARS_QUERY = 43;
+    MARKET_STOCK_SCREEN_QUERY = 70;
     MARKET_SECURITIES_QUERY = 44;
     MARKET_SECTORS_QUERY = 45;
     MARKET_SECTOR_CONSTITUENTS_QUERY = 46;
@@ -214,6 +218,9 @@ message RequestData {
         TradeOrderList trade_orders = 36;
         TradeList trades = 37;
         TradePositionList trade_positions = 38;
+        ai.ChatRequest ai_chat_request = 45;
+        ai.CancelRequest ai_cancel_request = 46;
+        ai.ChatResponse ai_chat_response = 47;
 
 	}
 }

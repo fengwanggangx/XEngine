@@ -39,6 +39,14 @@ public:
 	bool HasActiveOrders(const _TyAccount& account) const;
 	CAccountSnapshot GetAccount(const _TyAccount& account) const;
 	trade::CAccountData Snapshot(const _TyAccount& account) const;
+	struct CPositionBook
+	{
+		std::vector<trade::CPosition> m_positions;
+		std::uint64_t m_version{ 0 };
+		std::uint64_t m_epoch{ 0 };
+		std::int64_t m_time{ 0 };
+	};
+	std::optional<CPositionBook> GetPositionBook(const _TyAccount& account) const;
 	std::vector<trade::COrder> GetOrders(const _TyAccount& account) const;
 	CPositionSnapshot GetPosition(const _TyAccount& account, const CSecurity& security) const;
 	CStrategyAccountView GetStrategyAccountView(const _TyAccount& account, const CSecurity& security) const;

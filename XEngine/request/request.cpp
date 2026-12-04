@@ -320,3 +320,18 @@ void CRequest::SetData(const request::ExecutionRules& value)
 {
 	m_data->mutable_execution_rules()->CopyFrom(value);
 }
+
+void CRequest::SetData(const request::ai::ChatRequest& value)
+{
+	m_data->mutable_ai_chat_request()->CopyFrom(value);
+}
+
+void CRequest::SetData(const request::ai::CancelRequest& value)
+{
+	m_data->mutable_ai_cancel_request()->CopyFrom(value);
+}
+
+void CRequest::SetData(const request::ai::ChatResponse& value)
+{
+	m_data->mutable_ai_chat_response()->CopyFrom(value);
+}

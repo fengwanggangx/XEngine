@@ -27,11 +27,18 @@ file(GLOB strategySources CONFIGURE_DEPENDS strategy/*.cpp strategy/strategies/*
 file(GLOB tradingSources CONFIGURE_DEPENDS trade/*.cpp)
 add_library(xengine_trading STATIC ${tradingSources})
 target_link_libraries(xengine_trading PUBLIC xengine_support)
-add_library(xengine_services STATIC system/CEngineCenter.cpp system/CHQService.cpp system/CSubscriptionMgr.cpp ${strategySources})
+add_library(xengine_services STATIC ai/CAIService.cpp system/CEngineCenter.cpp system/CHQService.cpp system/CSubscriptionMgr.cpp ${strategySources})
 include(indicator/IndicatorSources.cmake)
 target_sources(xengine_services PRIVATE indicator/CIndicator.cpp ${indicatorVendorSources})
 target_include_directories(xengine_services PRIVATE ${indicatorVendorIncludes})
 target_link_libraries(xengine_services PUBLIC xengine_trading)
+option(XENGINE_ENABLE_PYTHON_AI "Build the embedded Python AI planner" OFF)
+if(XENGINE_ENABLE_PYTHON_AI)
+ find_package(Python3 3.12 EXACT REQUIRED COMPONENTS Development.Embed)
+ target_sources(xengine_services PRIVATE ai/CAIPythonRuntime.cpp)
+ target_compile_definitions(xengine_services PRIVATE XENGINE_ENABLE_PYTHON_AI)
+ target_link_libraries(xengine_services PRIVATE Python3::Python)
+endif()
 if(UNIX)
  target_link_libraries(xengine_services PRIVATE m)
 endif()
@@ -61,7 +68,7 @@ add_test(NAME multi_security_routing_tests COMMAND service_routing_tests multi-s
 set_tests_properties(service_routing_tests PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/service-routing-runtime" TIMEOUT 30)
 
 # Offline transport double; all subscription logic is the production implementation.
-add_executable(market_subscription_tests system/tests/MarketSubscriptionTests.cpp system/CHQService.cpp system/CSubscriptionMgr.cpp)
+add_executable(market_subscription_tests system/tests/MarketSubscriptionTests.cpp ai/CAIService.cpp system/CHQService.cpp system/CSubscriptionMgr.cpp)
 target_link_libraries(market_subscription_tests PRIVATE xengine_support)
 add_test(NAME market_subscription_tests COMMAND market_subscription_tests)
 

@@ -130,6 +130,9 @@
     <ClCompile Include="network\common_net.cpp" />
     <ClCompile Include="request\request.cpp" />
     <ClCompile Include="request\request.pb.cc" />
+    <ClCompile Include="request\ai.pb.cc" />
+    <ClCompile Include="ai\CAIService.cpp" />
+    <ClCompile Include="ai\CAIPythonRuntime.cpp" Condition="'$(XEnginePythonRoot)' != ''" />
     <ClCompile Include="strategy\CStrategyContext.cpp" />
     <ClCompile Include="strategy\CStrategyService.cpp" />
     <ClCompile Include="strategy\CAccountService.cpp" />
@@ -285,4 +288,15 @@
     </PropertyGroup>
   </Target>
   <ImportGroup Label="ExtensionTargets" />
+  <ItemDefinitionGroup Condition="'$(XEnginePythonRoot)' != ''">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(XEnginePythonRoot)/include/python3.12;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>XENGINE_ENABLE_PYTHON_AI;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(XEnginePythonRoot)/lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <LibraryDependencies>%(LibraryDependencies);python3.12</LibraryDependencies>
+      <AdditionalOptions>-Wl,-rpath,$(XEnginePythonRoot)/lib %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
 </Project>

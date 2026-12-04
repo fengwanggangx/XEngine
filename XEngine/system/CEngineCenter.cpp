@@ -1,4 +1,8 @@
 #include "CEngineCenter.h"
+#include "../ai/CAIService.h"
+#ifdef XENGINE_ENABLE_PYTHON_AI
+#include "../ai/CAIPythonRuntime.h"
+#endif
 
 #include "../common/utility.h"
 #include "../database/CDBEngine.h"
@@ -65,6 +69,38 @@ bool IsPasswordValid(const std::string& strPassword)
 
 CEngineCenter::CEngineCenter(net::CTcpServer* pTcpServer, CSession* pHQSession, CSession* pBrokerSession, CHQService* pHQService, CStrategyService* pStrategyService, CTradeService* pTradeService, CAccountService* pAccountService) : m_tcp_server(pTcpServer), m_hq_session(pHQSession), m_broker_session(pBrokerSession), m_hq_service(pHQService), m_strategy_service(pStrategyService), m_trade_service(pTradeService), m_account_service(pAccountService)
 {
+}
+
+void CEngineCenter::EnableAI()
+{
+	if (nullptr != m_hq_service)
+	{
+		m_ai_service = std::make_unique<CAIService>(*m_hq_service, CAIService::_TyPlanner{}, std::bind_front(&CEngineCenter::ReadAIPositions, this));
+	}
+}
+
+std::string CEngineCenter::EnableAIModel(const std::filesystem::path& home, const std::filesystem::path& scripts, const std::string& model, const std::string& key)
+{
+#ifdef XENGINE_ENABLE_PYTHON_AI
+	if (nullptr == m_hq_service)
+	{
+		return "Market service is unavailable";
+	}
+	std::shared_ptr<CAIPythonRuntime> runtime = std::make_shared<CAIPythonRuntime>();
+	std::string error = runtime->Start(home, scripts);
+	if (!error.empty())
+	{
+		return error;
+	}
+	m_ai_service = std::make_unique<CAIService>(*m_hq_service,
+		[runtime = std::move(runtime), model, key](const std::string& text, const std::string& previousCode, CAIService::_TyPlanHandler&& handler)
+	{
+		return runtime->PlanTurn(model, key, text, previousCode, std::move(handler));
+	}, std::bind_front(&CEngineCenter::ReadAIPositions, this));
+	return {};
+#else
+	return "XEngine was built without embedded Python";
+#endif
 }
 
 bool CEngineCenter::Initialize()
@@ -184,6 +220,10 @@ bool CEngineCenter::Login(const CRequest& req, std::string& strToken)
 		m_token_users.insert_or_assign(strToken, strUser);
 		m_client_tokens.insert_or_assign(strToken, std::chrono::steady_clock::now() + TokenLifetime);
 	}
+	if (m_ai_service)
+	{
+		m_ai_service->Disconnect(req.GetConnectionId());
+	}
 	response.SetExtraData("token", strToken);
 	net::SendRequest(req.GetConnectionId(), response);
 	return true;
@@ -251,6 +291,10 @@ bool CEngineCenter::HandleReAuth(const CRequest& req)
 	}
 	if (bAccepted)
 	{
+		if (m_ai_service)
+		{
+			m_ai_service->Disconnect(req.GetConnectionId());
+		}
 		SendResponse(req, 0, "认证成功");
 		return true;
 	}
@@ -322,6 +366,18 @@ void CEngineCenter::OnRequest(const CRequest& req)
 	case _TyRequest::TRADE_EXECUTION_RULES_QUERY:
 	case _TyRequest::TRADE_FUNDS_QUERY:
 		HandleTradeRequest(id, req);
+		return;
+
+	case _TyRequest::AI_CHAT:
+	case _TyRequest::AI_CANCEL:
+		if (m_ai_service)
+		{
+			m_ai_service->OnRequest(req);
+		}
+		else
+		{
+			net::SendError(id, req, UpstreamUnavailable, "智能量化服务未启用");
+		}
 		return;
 
 	case _TyRequest::HEARTBEAT:
@@ -639,6 +695,16 @@ bool CEngineCenter::HandleTradeRequest(net::_TyConnectionId id, const CRequest& 
 	return m_trade_service->OnRequest(req);
 }
 
+std::optional<CTradeService::CPositionBook> CEngineCenter::ReadAIPositions(net::_TyConnectionId id, const _TyAccount& account) const
+{
+	std::pair<bool, std::string> authentication = IsAuthenticated(id);
+	if (!authentication.first || (nullptr == m_trade_service) || !IsOwnedAccount(authentication.second, account))
+	{
+		return std::nullopt;
+	}
+	return m_trade_service->GetPositionBook(account);
+}
+
 bool CEngineCenter::IsOwnedAccount(const std::string& strUser, const _TyAccount& account) const
 {
 	db::_TyDBPtr pDB = CDBEngine::InstanceRef().GetDBPtr(db::em_database::mysql);
@@ -667,6 +733,10 @@ int CEngineCenter::HandleClientDisconnected(net::_TyConnectionId id)
 	{
 		std::lock_guard<std::mutex> lock(m_state_mutex);
 		m_auth_clients.erase(id);
+	}
+	if (m_ai_service)
+	{
+		m_ai_service->Disconnect(id);
 	}
 	if (nullptr != m_hq_service)
 	{

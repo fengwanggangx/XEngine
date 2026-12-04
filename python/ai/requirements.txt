@@ -1,0 +1,4 @@
+qwen-agent==0.0.34
+soundfile>=0.13,<1
+tqdm>=4.66,<5
+python-dateutil>=2.9,<3

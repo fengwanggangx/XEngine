@@ -2,6 +2,7 @@
 #include "../database/CDBEngine.h"
 #include "../database/IDataBase.h"
 #include "../ini/CINIHandler.h"
+#include "../log/CLogger.h"
 #include "../network/CHttpServer.h"
 #include "../network/CTcpServer.h"
 #include "CSession.h"
@@ -175,6 +176,25 @@ bool CBootLoader::Initialize()
 		return false;
 	}
 	m_engine_center = new CEngineCenter(m_tcp_server, m_hq_market, m_broker, m_hq_service, m_strategy_service, m_trade_service, m_account_service);
+	if (1 == hIni.GetInt(ini::Config::System, "AI", "enabled"))
+	{
+		m_engine_center->EnableAI();
+		const char* pApiKey = std::getenv("DASHSCOPE_API_KEY");
+		if ((nullptr != pApiKey) && ('\0' != *pApiKey))
+		{
+			std::string model = hIni.GetString(ini::Config::System, "AI", "model");
+			std::filesystem::path home = hIni.GetString(ini::Config::System, "AI", "python_home");
+			std::filesystem::path scripts = hIni.GetString(ini::Config::System, "AI", "python_scripts");
+			std::string error = m_engine_center->EnableAIModel(
+				home.empty() ? m_exec / "python" / "runtime" : std::filesystem::absolute(home),
+				scripts.empty() ? m_exec / "python" / "ai" : std::filesystem::absolute(scripts),
+				model.empty() ? "qwen-plus" : model, pApiKey);
+			if (!error.empty())
+			{
+				CLogger::Write(Level::Warning, "ai", error, "; code-based quote lookup remains available");
+			}
+		}
+	}
 	if (!m_engine_center->Initialize())
 	{
 		m_error_code = 12;

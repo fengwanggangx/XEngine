@@ -40,6 +40,7 @@ namespace request
 		MARKET_UNSUBSCRIBE = 41,
 		MARKET_QUOTE_QUERY = 42,
 		MARKET_BARS_QUERY = 43,
+		MARKET_STOCK_SCREEN_QUERY = 70,
 		MARKET_SECURITIES_QUERY = 44,
 		MARKET_SECTORS_QUERY = 45,
 		MARKET_SECTOR_CONSTITUENTS_QUERY = 46,
@@ -63,7 +64,16 @@ namespace request
 		TRADE_ACCOUNT_ADD = 65,
 		TRADE_ACCOUNT_REMOVE = 66,
 		TRADE_EXECUTION_RULES_QUERY = 67,
+		AI_CHAT = 68,
+		AI_CANCEL = 69,
 	};
+
+	namespace ai
+	{
+		class ChatRequest;
+		class CancelRequest;
+		class ChatResponse;
+	}
 
 	class ExecutionRules;
 	class RequestData;
@@ -144,6 +154,9 @@ public:
 	void SetData(const request::TradeCounterReply& value);
 	void SetData(const request::BrokerList& value);
 	void SetData(const request::ExecutionRules& value);
+	void SetData(const request::ai::ChatRequest& value);
+	void SetData(const request::ai::CancelRequest& value);
+	void SetData(const request::ai::ChatResponse& value);
 	const _TyReqData& GetData() const;
 	void SetEventAccount(const request::TradeAccountInfo& value);
 

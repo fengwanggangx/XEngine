@@ -364,6 +364,20 @@ void CTradeService::CompleteQuery(const trade::CCounterReply& reply, std::uint64
 	}
 }
 
+std::optional<CTradeService::CPositionBook> CTradeService::GetPositionBook(const _TyAccount& account) const
+{
+	std::lock_guard<std::mutex> lock(m_state_mutex);
+	const auto mIter = m_snapshots.find(account);
+	const auto epochIter = m_account_epochs.find(account);
+	if (!m_running.load() || (m_snapshots.end() == mIter) || (m_account_epochs.end() == epochIter) ||
+		!mIter->second.m_ready || !m_account_service->IsConnected(account))
+	{
+		return std::nullopt;
+	}
+	const trade::CAccountData& snapshot = mIter->second;
+	return CPositionBook{ snapshot.m_positions, snapshot.m_positions_version, epochIter->second, snapshot.m_time };
+}
+
 trade::CAccountData CTradeService::Snapshot(const _TyAccount& account) const
 {
 	std::lock_guard<std::mutex> lock(m_state_mutex);

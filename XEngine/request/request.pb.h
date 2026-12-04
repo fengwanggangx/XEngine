@@ -34,6 +34,7 @@
 #include "google/protobuf/generated_enum_reflection.h"
 #include "google/protobuf/unknown_field_set.h"
 #include "v1/market.pb.h"
+#include "ai.pb.h"
 // @@protoc_insertion_point(includes)
 
 // Must be included last.
@@ -167,10 +168,13 @@ enum RequestType : int {
   STRATEGY_STOP = 27,
   STRATEGY_ACTION = 28,
   TRADE_EXECUTION_RULES_QUERY = 67,
+  AI_CHAT = 68,
+  AI_CANCEL = 69,
   MARKET_SUBSCRIBE = 40,
   MARKET_UNSUBSCRIBE = 41,
   MARKET_QUOTE_QUERY = 42,
   MARKET_BARS_QUERY = 43,
+  MARKET_STOCK_SCREEN_QUERY = 70,
   MARKET_SECURITIES_QUERY = 44,
   MARKET_SECTORS_QUERY = 45,
   MARKET_SECTOR_CONSTITUENTS_QUERY = 46,
@@ -201,8 +205,8 @@ enum RequestType : int {
 bool RequestType_IsValid(int value);
 extern const uint32_t RequestType_internal_data_[];
 constexpr RequestType RequestType_MIN = static_cast<RequestType>(0);
-constexpr RequestType RequestType_MAX = static_cast<RequestType>(67);
-constexpr int RequestType_ARRAYSIZE = 67 + 1;
+constexpr RequestType RequestType_MAX = static_cast<RequestType>(70);
+constexpr int RequestType_ARRAYSIZE = 70 + 1;
 const ::google::protobuf::EnumDescriptor*
 RequestType_descriptor();
 template <typename T>
@@ -215,7 +219,7 @@ const std::string& RequestType_Name(T value) {
 template <>
 inline const std::string& RequestType_Name(RequestType value) {
   return ::google::protobuf::internal::NameOfDenseEnum<RequestType_descriptor,
-                                                 0, 67>(
+                                                 0, 70>(
       static_cast<int>(value));
 }
 inline bool RequestType_Parse(absl::string_view name, RequestType* value) {
@@ -7598,6 +7602,9 @@ class RequestData final : public ::google::protobuf::Message
     kTradeOrders = 36,
     kTrades = 37,
     kTradePositions = 38,
+    kAiChatRequest = 45,
+    kAiCancelRequest = 46,
+    kAiChatResponse = 47,
     PAYLOAD_NOT_SET = 0,
   };
   static inline const RequestData* internal_default_instance() {
@@ -7721,6 +7728,9 @@ class RequestData final : public ::google::protobuf::Message
     kTradeOrdersFieldNumber = 36,
     kTradesFieldNumber = 37,
     kTradePositionsFieldNumber = 38,
+    kAiChatRequestFieldNumber = 45,
+    kAiCancelRequestFieldNumber = 46,
+    kAiChatResponseFieldNumber = 47,
   };
   // map<string, string> extra = 3;
   int extra_size() const;
@@ -8254,6 +8264,63 @@ class RequestData final : public ::google::protobuf::Message
   ::request::TradePositionList* _internal_mutable_trade_positions();
 
   public:
+  // .request.ai.ChatRequest ai_chat_request = 45;
+  bool has_ai_chat_request() const;
+  private:
+  bool _internal_has_ai_chat_request() const;
+
+  public:
+  void clear_ai_chat_request() ;
+  const ::request::ai::ChatRequest& ai_chat_request() const;
+  PROTOBUF_NODISCARD ::request::ai::ChatRequest* release_ai_chat_request();
+  ::request::ai::ChatRequest* mutable_ai_chat_request();
+  void set_allocated_ai_chat_request(::request::ai::ChatRequest* value);
+  void unsafe_arena_set_allocated_ai_chat_request(::request::ai::ChatRequest* value);
+  ::request::ai::ChatRequest* unsafe_arena_release_ai_chat_request();
+
+  private:
+  const ::request::ai::ChatRequest& _internal_ai_chat_request() const;
+  ::request::ai::ChatRequest* _internal_mutable_ai_chat_request();
+
+  public:
+  // .request.ai.CancelRequest ai_cancel_request = 46;
+  bool has_ai_cancel_request() const;
+  private:
+  bool _internal_has_ai_cancel_request() const;
+
+  public:
+  void clear_ai_cancel_request() ;
+  const ::request::ai::CancelRequest& ai_cancel_request() const;
+  PROTOBUF_NODISCARD ::request::ai::CancelRequest* release_ai_cancel_request();
+  ::request::ai::CancelRequest* mutable_ai_cancel_request();
+  void set_allocated_ai_cancel_request(::request::ai::CancelRequest* value);
+  void unsafe_arena_set_allocated_ai_cancel_request(::request::ai::CancelRequest* value);
+  ::request::ai::CancelRequest* unsafe_arena_release_ai_cancel_request();
+
+  private:
+  const ::request::ai::CancelRequest& _internal_ai_cancel_request() const;
+  ::request::ai::CancelRequest* _internal_mutable_ai_cancel_request();
+
+  public:
+  // .request.ai.ChatResponse ai_chat_response = 47;
+  bool has_ai_chat_response() const;
+  private:
+  bool _internal_has_ai_chat_response() const;
+
+  public:
+  void clear_ai_chat_response() ;
+  const ::request::ai::ChatResponse& ai_chat_response() const;
+  PROTOBUF_NODISCARD ::request::ai::ChatResponse* release_ai_chat_response();
+  ::request::ai::ChatResponse* mutable_ai_chat_response();
+  void set_allocated_ai_chat_response(::request::ai::ChatResponse* value);
+  void unsafe_arena_set_allocated_ai_chat_response(::request::ai::ChatResponse* value);
+  ::request::ai::ChatResponse* unsafe_arena_release_ai_chat_response();
+
+  private:
+  const ::request::ai::ChatResponse& _internal_ai_chat_response() const;
+  ::request::ai::ChatResponse* _internal_mutable_ai_chat_response();
+
+  public:
   void clear_payload();
   PayloadCase payload_case() const;
   // @@protoc_insertion_point(class_scope:request.RequestData)
@@ -8283,12 +8350,15 @@ class RequestData final : public ::google::protobuf::Message
   void set_has_trade_orders();
   void set_has_trades();
   void set_has_trade_positions();
+  void set_has_ai_chat_request();
+  void set_has_ai_cancel_request();
+  void set_has_ai_chat_response();
   inline bool has_payload() const;
   inline void clear_has_payload();
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      3, 30, 26,
-      70, 7>
+      3, 33, 29,
+      78, 7>
       _table_;
 
   friend class ::google::protobuf::MessageLite;
@@ -8343,6 +8413,9 @@ class RequestData final : public ::google::protobuf::Message
       ::request::TradeOrderList* trade_orders_;
       ::request::TradeList* trades_;
       ::request::TradePositionList* trade_positions_;
+      ::request::ai::ChatRequest* ai_chat_request_;
+      ::request::ai::CancelRequest* ai_cancel_request_;
+      ::request::ai::ChatResponse* ai_chat_response_;
     } payload_;
     ::uint32_t _oneof_case_[1];
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -16634,6 +16707,210 @@ inline ::request::TradePositionList* RequestData::_internal_mutable_trade_positi
 inline ::request::TradePositionList* RequestData::mutable_trade_positions() ABSL_ATTRIBUTE_LIFETIME_BOUND {
   ::request::TradePositionList* _msg = _internal_mutable_trade_positions();
   // @@protoc_insertion_point(field_mutable:request.RequestData.trade_positions)
+  return _msg;
+}
+
+// .request.ai.ChatRequest ai_chat_request = 45;
+inline bool RequestData::has_ai_chat_request() const {
+  return payload_case() == kAiChatRequest;
+}
+inline bool RequestData::_internal_has_ai_chat_request() const {
+  return payload_case() == kAiChatRequest;
+}
+inline void RequestData::set_has_ai_chat_request() {
+  _impl_._oneof_case_[0] = kAiChatRequest;
+}
+inline ::request::ai::ChatRequest* RequestData::release_ai_chat_request() {
+  // @@protoc_insertion_point(field_release:request.RequestData.ai_chat_request)
+  if (payload_case() == kAiChatRequest) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_chat_request_;
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.payload_.ai_chat_request_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::request::ai::ChatRequest& RequestData::_internal_ai_chat_request() const {
+  return payload_case() == kAiChatRequest ? *_impl_.payload_.ai_chat_request_ : reinterpret_cast<::request::ai::ChatRequest&>(::request::ai::_ChatRequest_default_instance_);
+}
+inline const ::request::ai::ChatRequest& RequestData::ai_chat_request() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:request.RequestData.ai_chat_request)
+  return _internal_ai_chat_request();
+}
+inline ::request::ai::ChatRequest* RequestData::unsafe_arena_release_ai_chat_request() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:request.RequestData.ai_chat_request)
+  if (payload_case() == kAiChatRequest) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_chat_request_;
+    _impl_.payload_.ai_chat_request_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestData::unsafe_arena_set_allocated_ai_chat_request(::request::ai::ChatRequest* value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_payload();
+  if (value) {
+    set_has_ai_chat_request();
+    _impl_.payload_.ai_chat_request_ = value;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:request.RequestData.ai_chat_request)
+}
+inline ::request::ai::ChatRequest* RequestData::_internal_mutable_ai_chat_request() {
+  if (payload_case() != kAiChatRequest) {
+    clear_payload();
+    set_has_ai_chat_request();
+    _impl_.payload_.ai_chat_request_ =
+        ::google::protobuf::Message::DefaultConstruct<::request::ai::ChatRequest>(GetArena());
+  }
+  return _impl_.payload_.ai_chat_request_;
+}
+inline ::request::ai::ChatRequest* RequestData::mutable_ai_chat_request() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::request::ai::ChatRequest* _msg = _internal_mutable_ai_chat_request();
+  // @@protoc_insertion_point(field_mutable:request.RequestData.ai_chat_request)
+  return _msg;
+}
+
+// .request.ai.CancelRequest ai_cancel_request = 46;
+inline bool RequestData::has_ai_cancel_request() const {
+  return payload_case() == kAiCancelRequest;
+}
+inline bool RequestData::_internal_has_ai_cancel_request() const {
+  return payload_case() == kAiCancelRequest;
+}
+inline void RequestData::set_has_ai_cancel_request() {
+  _impl_._oneof_case_[0] = kAiCancelRequest;
+}
+inline ::request::ai::CancelRequest* RequestData::release_ai_cancel_request() {
+  // @@protoc_insertion_point(field_release:request.RequestData.ai_cancel_request)
+  if (payload_case() == kAiCancelRequest) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_cancel_request_;
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.payload_.ai_cancel_request_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::request::ai::CancelRequest& RequestData::_internal_ai_cancel_request() const {
+  return payload_case() == kAiCancelRequest ? *_impl_.payload_.ai_cancel_request_ : reinterpret_cast<::request::ai::CancelRequest&>(::request::ai::_CancelRequest_default_instance_);
+}
+inline const ::request::ai::CancelRequest& RequestData::ai_cancel_request() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:request.RequestData.ai_cancel_request)
+  return _internal_ai_cancel_request();
+}
+inline ::request::ai::CancelRequest* RequestData::unsafe_arena_release_ai_cancel_request() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:request.RequestData.ai_cancel_request)
+  if (payload_case() == kAiCancelRequest) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_cancel_request_;
+    _impl_.payload_.ai_cancel_request_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestData::unsafe_arena_set_allocated_ai_cancel_request(::request::ai::CancelRequest* value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_payload();
+  if (value) {
+    set_has_ai_cancel_request();
+    _impl_.payload_.ai_cancel_request_ = value;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:request.RequestData.ai_cancel_request)
+}
+inline ::request::ai::CancelRequest* RequestData::_internal_mutable_ai_cancel_request() {
+  if (payload_case() != kAiCancelRequest) {
+    clear_payload();
+    set_has_ai_cancel_request();
+    _impl_.payload_.ai_cancel_request_ =
+        ::google::protobuf::Message::DefaultConstruct<::request::ai::CancelRequest>(GetArena());
+  }
+  return _impl_.payload_.ai_cancel_request_;
+}
+inline ::request::ai::CancelRequest* RequestData::mutable_ai_cancel_request() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::request::ai::CancelRequest* _msg = _internal_mutable_ai_cancel_request();
+  // @@protoc_insertion_point(field_mutable:request.RequestData.ai_cancel_request)
+  return _msg;
+}
+
+// .request.ai.ChatResponse ai_chat_response = 47;
+inline bool RequestData::has_ai_chat_response() const {
+  return payload_case() == kAiChatResponse;
+}
+inline bool RequestData::_internal_has_ai_chat_response() const {
+  return payload_case() == kAiChatResponse;
+}
+inline void RequestData::set_has_ai_chat_response() {
+  _impl_._oneof_case_[0] = kAiChatResponse;
+}
+inline ::request::ai::ChatResponse* RequestData::release_ai_chat_response() {
+  // @@protoc_insertion_point(field_release:request.RequestData.ai_chat_response)
+  if (payload_case() == kAiChatResponse) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_chat_response_;
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.payload_.ai_chat_response_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::request::ai::ChatResponse& RequestData::_internal_ai_chat_response() const {
+  return payload_case() == kAiChatResponse ? *_impl_.payload_.ai_chat_response_ : reinterpret_cast<::request::ai::ChatResponse&>(::request::ai::_ChatResponse_default_instance_);
+}
+inline const ::request::ai::ChatResponse& RequestData::ai_chat_response() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:request.RequestData.ai_chat_response)
+  return _internal_ai_chat_response();
+}
+inline ::request::ai::ChatResponse* RequestData::unsafe_arena_release_ai_chat_response() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:request.RequestData.ai_chat_response)
+  if (payload_case() == kAiChatResponse) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.ai_chat_response_;
+    _impl_.payload_.ai_chat_response_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestData::unsafe_arena_set_allocated_ai_chat_response(::request::ai::ChatResponse* value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_payload();
+  if (value) {
+    set_has_ai_chat_response();
+    _impl_.payload_.ai_chat_response_ = value;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:request.RequestData.ai_chat_response)
+}
+inline ::request::ai::ChatResponse* RequestData::_internal_mutable_ai_chat_response() {
+  if (payload_case() != kAiChatResponse) {
+    clear_payload();
+    set_has_ai_chat_response();
+    _impl_.payload_.ai_chat_response_ =
+        ::google::protobuf::Message::DefaultConstruct<::request::ai::ChatResponse>(GetArena());
+  }
+  return _impl_.payload_.ai_chat_response_;
+}
+inline ::request::ai::ChatResponse* RequestData::mutable_ai_chat_response() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::request::ai::ChatResponse* _msg = _internal_mutable_ai_chat_response();
+  // @@protoc_insertion_point(field_mutable:request.RequestData.ai_chat_response)
   return _msg;
 }
 

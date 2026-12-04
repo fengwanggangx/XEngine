@@ -63,6 +63,9 @@ public:
 	void Subscribe(HQOrigin type, std::uint64_t id, const std::vector<CQuoteInfo>& quotes);
 
 	using _TyQueryHandler = std::function<void(const CRequest&)>;
+	bool QuerySecurities(_TyQueryHandler&& handler);
+	bool QueryStockScreen(CRequest&& req, _TyQueryHandler&& handler);
+	bool QueryQuote(const CSecurity& security, _TyQueryHandler&& handler);
 	bool QueryBars(const CQuoteInfo& quote, std::int64_t begin, std::int64_t end, _TyQueryHandler&& handler);
 	bool OnReply(const CRequest& req);
 	bool OnRequest(const CRequest& req);

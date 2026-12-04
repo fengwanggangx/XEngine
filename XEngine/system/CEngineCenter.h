@@ -3,8 +3,11 @@
 
 #include "../network/common_net.h"
 #include "../request/request.h"
+#include "../strategy/CTradeService.h"
 
 #include <chrono>
+#include <filesystem>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -12,9 +15,9 @@
 
 class CSession;
 class CHQService;
+class CAIService;
 
 class CStrategyService;
-class CTradeService;
 class CAccountService;
 enum class SessionState;
 
@@ -34,6 +37,8 @@ public:
 	CEngineCenter(net::CTcpServer* pTcpServer, CSession* pHQSession, CSession* pBrokerSession, CHQService* pHQService, CStrategyService* pStrategyService, CTradeService* pTradeService, CAccountService* pAccountService);
 
 	bool Initialize();
+	void EnableAI();
+	std::string EnableAIModel(const std::filesystem::path& home, const std::filesystem::path& scripts, const std::string& model, const std::string& key);
 	void OnRequest(const CRequest& req);
 
 	bool OnBrokerReply(const CRequest& req);
@@ -52,6 +57,7 @@ private:
 	bool HandleStrategyRequest(net::_TyConnectionId id, const CRequest& req);
 	bool HandleTradeAccountRequest(net::_TyConnectionId id, const CRequest& req, const std::string& strUser);
 	bool HandleWatchlistRequest(const CRequest& req, const std::string& strUser);
+	std::optional<CTradeService::CPositionBook> ReadAIPositions(net::_TyConnectionId id, const _TyAccount& account) const;
 	bool IsOwnedAccount(const std::string& strUser, const _TyAccount& account) const;
 
 	bool HandleReAuth(const CRequest& req);
@@ -78,6 +84,7 @@ private:
 	CStrategyService* m_strategy_service{ nullptr };
 	CTradeService* m_trade_service{ nullptr };
 	CAccountService* m_account_service{ nullptr };
+	std::unique_ptr<CAIService> m_ai_service;
 };
 
 #endif
