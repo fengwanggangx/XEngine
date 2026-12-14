@@ -17,6 +17,8 @@
 
 namespace
 {
+	constexpr std::int64_t MaxBarAgeMs = 5000;
+
 	std::int64_t Power(int scale)
 	{
 		std::int64_t value = 1;
@@ -860,7 +862,8 @@ void CConfiguredStrategy::OnBar(const _TyBarData& bar)
 		m_relation = relation;
 	}
 	Persist();
-	if (m_feeding_history)
+	// Delayed pushes update the averages but cannot trade against a newer quote.
+	if (m_feeding_history || m_context->NowMs() - bar.end_time_ms() > MaxBarAgeMs)
 	{
 		return;
 	}
@@ -901,7 +904,7 @@ void CConfiguredStrategy::OnHistory(const std::vector<_TyBarData>& data)
 				latest = std::max(latest, bar.end_time_ms());
 			}
 		}
-		m_feeding_history = (1 < fresh) || ((0 < fresh) && (5000 < m_context->NowMs() - latest));
+		m_feeding_history = (1 < fresh) || ((0 < fresh) && (MaxBarAgeMs < m_context->NowMs() - latest));
 		for (const auto& bar : data)
 		{
 			OnBar(bar);

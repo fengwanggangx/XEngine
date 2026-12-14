@@ -245,8 +245,8 @@ namespace
 		bar.mutable_security()->set_exchange(hqmarket::market::v1::SSE);
 		bar.set_channel(hqmarket::market::v1::CHANNEL_BAR_1M);
 		bar.set_basis_version("fixture-basis");
-		bar.set_begin_time_ms(index * 60000);
-		bar.set_end_time_ms((index + 1) * 60000);
+		bar.set_begin_time_ms(700000 + index * 60000);
+		bar.set_end_time_ms(700000 + (index + 1) * 60000);
 		bar.set_completed(completed);
 		bar.set_adjustment("none");
 		bar.set_close_price(price);
@@ -348,10 +348,47 @@ namespace
 			Check(1 == context.m_orders.size() && OrderSide::Buy == context.m_orders.front().m_side, "completed bar cross buys for SMA and EMA");
 			strategy.OnBar(Bar(4, 1000));
 			Check(1 == context.m_orders.size(), "duplicate bar ignored");
+			context.m_now += 60000;
 			_TyBarData changed = Bar(5, 1);
 			changed.set_basis_version("changed-basis");
 			strategy.OnBar(changed);
 			Check(1 == context.m_orders.size() && "待处理" == context.m_phase, "basis change pauses signals");
+		}
+	}
+
+	void TestDailyCloseAge(CIndicator& indicator)
+	{
+		constexpr std::int64_t close = 1797231600000LL;
+		auto daily = [](int daysAgo, int price) {
+			auto bar = Bar(1, price);
+			bar.set_channel(hqmarket::market::v1::CHANNEL_BAR_1D);
+			bar.set_end_time_ms(close - daysAgo * 86400000LL);
+			bar.set_begin_time_ms(bar.end_time_ms() - 25200000);
+			bar.set_basis_version("cn-none-calendar-v1");
+			return bar;
+		};
+		for (bool push : { false, true })
+		{
+			for (int delay : { 5000, 5001 })
+			{
+				CContext context;
+				context.m_now = close + delay - 1;
+				context.m_rules.m_calendar = { 20261214, close - 100000, close + 50000, close + 60000, close + 100000 };
+				CDualMaCrossStrategy strategy(indicator);
+				auto config = Config("dual_ma_cross", { { "short_window", "2" }, { "long_window", "3" }, { "bar_period", "1d" } });
+				config.m_subscriptions.back().m_channel = Channel::bar_1d;
+				Check(strategy.Initialize(context, config), "initialize daily MA");
+				strategy.OnStart();
+				context.Quote(strategy, 400);
+				strategy.OnHistory({ daily(5, 300), daily(4, 200), daily(3, 100) });
+				if (push)
+					strategy.OnBar(daily(0, 1000));
+				else
+					strategy.OnHistory({ daily(0, 1000) });
+				Check(context.m_orders.size() == (delay == 5000 ? 1u : 0u), "daily bar age boundary");
+				strategy.OnBar(daily(0, 1000));
+				Check(context.m_orders.size() == (delay == 5000 ? 1u : 0u), "daily replay ignored");
+			}
 		}
 	}
 
@@ -393,6 +430,7 @@ int main()
 		TestProtection();
 		TestTrailing();
 		TestMovingAverage(indicator);
+		TestDailyCloseAge(indicator);
 		TestUnavailableAndUnknown();
 		std::cout << "Four-strategy behavior tests passed\n";
 		return 0;

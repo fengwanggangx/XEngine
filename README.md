@@ -76,6 +76,8 @@ XEngine 通过 `[Broker] host/port/user/password` 连接 XBroker，账号密码�
 
 `CStrategyService` 管理运行策略和订单归属，从账户服务申请或释放占用，从交易服务读取快照并报撤单。策略上下文直接借用交易服务查询资金持仓。资金查询等交易数据请求直接路由至交易服务。
 
+Linux 主进程在初始化前屏蔽 SIGTERM、SIGINT，工作线程继承屏蔽设置。专用线程同步接收停止信号并通知 HTTP 循环退出，由启动器结束 TCP 循环。运维时向核实过的 XEngine 进程发送 SIGTERM，等待进程退出，检查日志中的 Service stopped 后再启动新进程。
+
 退出先停止接收请求和策略，停止两个上游 Session 并排空回调，再停止两个服务的刷新任务、完成待响应请求并清除 Session 回调，随后销毁调用方、账户与交易服务，最后释放两个 Session。`CBootLoader` 的成员保持裸指针并显式释放和置空。
 
 系统登录统一使用 `user`：认证请求和成功响应的身份字段为 `user`，`table_user` 的用户名列为 `user`，上游行情登录配置为 `[HQMarket] user`。交易账户身份字段仍为 `account`。不兼容旧用户名字段或数据库列，不迁移旧数据。
