@@ -218,9 +218,11 @@ message RequestData {
         TradeOrderList trade_orders = 36;
         TradeList trades = 37;
         TradePositionList trade_positions = 38;
-        ai.ChatRequest ai_chat_request = 45;
-        ai.CancelRequest ai_cancel_request = 46;
-        ai.ChatResponse ai_chat_response = 47;
+        hqmarket.market.v1.MarketSnapshotQuery market_snapshot_query = 45;
+        hqmarket.market.v1.MarketSnapshotPage market_snapshot_page = 46;
+        ai.ChatRequest ai_chat_request = 47;
+        ai.CancelRequest ai_cancel_request = 48;
+        ai.ChatResponse ai_chat_response = 49;
 
 	}
 }

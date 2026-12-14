@@ -1433,10 +1433,14 @@ const ::uint32_t
         ::_pbi::kInvalidFieldOffsetTag,
         ::_pbi::kInvalidFieldOffsetTag,
         ::_pbi::kInvalidFieldOffsetTag,
+        ::_pbi::kInvalidFieldOffsetTag,
+        ::_pbi::kInvalidFieldOffsetTag,
         PROTOBUF_FIELD_OFFSET(::request::RequestData, _impl_.payload_),
         ~0u,
         ~0u,
         0,
+        ~0u,
+        ~0u,
         ~0u,
         ~0u,
         ~0u,
@@ -1513,8 +1517,8 @@ static const ::_pbi::MigrationSchema
         {344, -1, -1, sizeof(::request::TradeCounterReply)},
         {367, -1, -1, sizeof(::request::ExecutionRules)},
         {397, 407, -1, sizeof(::request::RequestData_ExtraEntry_DoNotUse)},
-        {409, 451, -1, sizeof(::request::RequestData)},
-        {484, -1, -1, sizeof(::request::ZhongTaiJournal)},
+        {409, 453, -1, sizeof(::request::RequestData)},
+        {488, -1, -1, sizeof(::request::ZhongTaiJournal)},
 };
 static const ::_pb::Message* const file_default_instances[] = {
     &::request::_StrategySubscription_default_instance_._instance,
@@ -1664,7 +1668,7 @@ const char descriptor_table_protodef_request_2eproto[] ABSL_ATTRIBUTE_SECTION_VA
     "on\030\020 \001(\010\022\024\n\014open_time_ms\030\021 \001(\003\022\025\n\rbreak_"
     "time_ms\030\022 \001(\003\022\026\n\016resume_time_ms\030\023 \001(\003\022\025\n"
     "\rclose_time_ms\030\024 \001(\003\022\026\n\016reliable_query\030\025"
-    " \001(\010\022\034\n\024idempotent_client_id\030\026 \001(\010\"\314\017\n\013R"
+    " \001(\010\022\034\n\024idempotent_client_id\030\026 \001(\010\"\336\020\n\013R"
     "equestData\022\"\n\004type\030\001 \001(\0162\024.request.Reque"
     "stType\022.\n\005extra\030\003 \003(\0132\037.request.RequestD"
     "ata.ExtraEntry\0220\n\revent_account\030+ \001(\0132\031."
@@ -1701,60 +1705,64 @@ const char descriptor_table_protodef_request_2eproto[] ABSL_ATTRIBUTE_SECTION_VA
     "xecutionRulesH\000\022/\n\014trade_orders\030$ \001(\0132\027."
     "request.TradeOrderListH\000\022$\n\006trades\030% \001(\013"
     "2\022.request.TradeListH\000\0225\n\017trade_position"
-    "s\030& \001(\0132\032.request.TradePositionListH\000\0222\n"
-    "\017ai_chat_request\030- \001(\0132\027.request.ai.Chat"
-    "RequestH\000\0226\n\021ai_cancel_request\030. \001(\0132\031.r"
-    "equest.ai.CancelRequestH\000\0224\n\020ai_chat_res"
-    "ponse\030/ \001(\0132\030.request.ai.ChatResponseH\000\032"
-    ",\n\nExtraEntry\022\013\n\003key\030\001 \001(\t\022\r\n\005value\030\002 \001("
-    "\t:\0028\001B\t\n\007payloadJ\004\010\030\020\031J\004\010\032\020\033J\004\010\034\020\035J\004\010\"\020#"
-    "J\004\010\'\020(J\004\010\002\020\003J\004\010\004\020\005J\004\010\n\020\013J\004\010\013\020\014J\004\010\014\020\rJ\004\010\024"
-    "\020\025J\004\010 \020!R\021account_info_listR\ntrade_syncR"
-    "\025security_list_requestR\026security_list_re"
-    "sponseR\023sector_list_requestR\033sector_cons"
-    "tituents_requestR\003cmdR\003retR\014auth_request"
-    "R\021subscribe_requestR\023unsubscribe_request"
-    "R\rquery_requestR\020account_snapshot\"\356\001\n\017Zh"
-    "ongTaiJournal\022\020\n\010revision\030\001 \001(\004\022\020\n\010seque"
-    "nce\030\002 \001(\004\022\022\n\nnext_order\030\003 \001(\004\022\022\n\nnext_tr"
-    "ade\030\004 \001(\004\022\023\n\013trading_day\030\005 \001(\005\022)\n\006orders"
-    "\030\006 \003(\0132\031.request.TradeOrderRecord\022$\n\006tra"
-    "des\030\007 \003(\0132\024.request.TradeRecord\022)\n\006event"
-    "s\030\010 \003(\0132\031.request.TradeEventRecord*\230\t\n\013R"
-    "equestType\022\013\n\007UNKNOWN\020\000\022\016\n\nAUTH_LOGIN\020\001\022"
-    "\021\n\rAUTH_REGISTER\020\003\022\r\n\tHEARTBEAT\020\006\022\027\n\023TRA"
-    "DE_ACCOUNT_LOGIN\020\010\022\034\n\030TRADE_ACCOUNT_LIST"
-    "_QUERY\020\t\022\034\n\030TRADE_ACCOUNT_DISCONNECT\020\r\022\025"
-    "\n\021TRADE_FUNDS_QUERY\020\016\022\020\n\014STRATEGY_ADD\020\024\022"
-    "\023\n\017STRATEGY_MODIFY\020\025\022\022\n\016STRATEGY_QUERY\020\026"
-    "\022\023\n\017STRATEGY_DELETE\020\027\022\032\n\026STRATEGY_RUNTIM"
-    "E_QUERY\020\030\022\022\n\016STRATEGY_START\020\031\022\022\n\016STRATEG"
-    "Y_PAUSE\020\032\022\021\n\rSTRATEGY_STOP\020\033\022\023\n\017STRATEGY"
-    "_ACTION\020\034\022\037\n\033TRADE_EXECUTION_RULES_QUERY"
-    "\020C\022\013\n\007AI_CHAT\020D\022\r\n\tAI_CANCEL\020E\022\024\n\020MARKET"
-    "_SUBSCRIBE\020(\022\026\n\022MARKET_UNSUBSCRIBE\020)\022\026\n\022"
-    "MARKET_QUOTE_QUERY\020*\022\025\n\021MARKET_BARS_QUER"
-    "Y\020+\022\035\n\031MARKET_STOCK_SCREEN_QUERY\020F\022\033\n\027MA"
-    "RKET_SECURITIES_QUERY\020,\022\030\n\024MARKET_SECTOR"
-    "S_QUERY\020-\022$\n MARKET_SECTOR_CONSTITUENTS_"
-    "QUERY\020.\022\025\n\021MARKET_QUOTE_PUSH\020/\022\025\n\021MARKET"
-    "_DEPTH_PUSH\0200\022\026\n\022TRADE_ORDER_SUBMIT\0201\022\026\n"
-    "\022TRADE_ORDER_CANCEL\0202\022\030\n\024TRADE_POSITION_"
-    "QUERY\0203\022\025\n\021TRADE_ORDER_QUERY\0204\022\024\n\020TRADE_"
-    "DEAL_QUERY\0205\022\034\n\030TRADE_ACCOUNT_STATE_PUSH"
-    "\0206\022\024\n\020TRADE_ORDER_PUSH\0207\022\024\n\020TRADE_TRADE_"
-    "PUSH\0208\022\033\n\027TRADE_ACCOUNT_INFO_PUSH\0209\022\027\n\023T"
-    "RADE_POSITION_PUSH\020:\022\032\n\026SUPPORTED_BROKER"
-    "_QUERY\020=\022\023\n\017WATCHLIST_QUERY\020>\022\021\n\rWATCHLI"
-    "ST_ADD\020\?\022\024\n\020WATCHLIST_REMOVE\020@\022\025\n\021TRADE_"
-    "ACCOUNT_ADD\020A\022\030\n\024TRADE_ACCOUNT_REMOVE\020B\""
-    "\004\010\002\020\002\"\004\010\004\020\004\"\004\010\005\020\005\"\004\010\007\020\007*\nQUERY_AUTH*\013UPD"
-    "ATE_AUTH*\016QUERY_USERINFO*\010STRATEGY*\010HQMA"
-    "RKET*\007ACCOUNT*\244\001\n\021TradeAccountState\022\030\n\024A"
-    "CCOUNT_DISCONNECTED\020\000\022\025\n\021ACCOUNT_CONNECT"
-    "ED\020\001\022\021\n\rACCOUNT_ERROR\020\002\022\026\n\022ACCOUNT_CONNE"
-    "CTING\020\003\022\031\n\025ACCOUNT_SYNCHRONIZING\020\004\022\030\n\024AC"
-    "COUNT_RECONNECTING\020\005b\006proto3"
+    "s\030& \001(\0132\032.request.TradePositionListH\000\022H\n"
+    "\025market_snapshot_query\030- \001(\0132\'.hqmarket."
+    "market.v1.MarketSnapshotQueryH\000\022F\n\024marke"
+    "t_snapshot_page\030. \001(\0132&.hqmarket.market."
+    "v1.MarketSnapshotPageH\000\0222\n\017ai_chat_reque"
+    "st\030/ \001(\0132\027.request.ai.ChatRequestH\000\0226\n\021a"
+    "i_cancel_request\0300 \001(\0132\031.request.ai.Canc"
+    "elRequestH\000\0224\n\020ai_chat_response\0301 \001(\0132\030."
+    "request.ai.ChatResponseH\000\032,\n\nExtraEntry\022"
+    "\013\n\003key\030\001 \001(\t\022\r\n\005value\030\002 \001(\t:\0028\001B\t\n\007paylo"
+    "adJ\004\010\030\020\031J\004\010\032\020\033J\004\010\034\020\035J\004\010\"\020#J\004\010\'\020(J\004\010\002\020\003J\004"
+    "\010\004\020\005J\004\010\n\020\013J\004\010\013\020\014J\004\010\014\020\rJ\004\010\024\020\025J\004\010 \020!R\021acco"
+    "unt_info_listR\ntrade_syncR\025security_list"
+    "_requestR\026security_list_responseR\023sector"
+    "_list_requestR\033sector_constituents_reque"
+    "stR\003cmdR\003retR\014auth_requestR\021subscribe_re"
+    "questR\023unsubscribe_requestR\rquery_reques"
+    "tR\020account_snapshot\"\356\001\n\017ZhongTaiJournal\022"
+    "\020\n\010revision\030\001 \001(\004\022\020\n\010sequence\030\002 \001(\004\022\022\n\nn"
+    "ext_order\030\003 \001(\004\022\022\n\nnext_trade\030\004 \001(\004\022\023\n\013t"
+    "rading_day\030\005 \001(\005\022)\n\006orders\030\006 \003(\0132\031.reque"
+    "st.TradeOrderRecord\022$\n\006trades\030\007 \003(\0132\024.re"
+    "quest.TradeRecord\022)\n\006events\030\010 \003(\0132\031.requ"
+    "est.TradeEventRecord*\230\t\n\013RequestType\022\013\n\007"
+    "UNKNOWN\020\000\022\016\n\nAUTH_LOGIN\020\001\022\021\n\rAUTH_REGIST"
+    "ER\020\003\022\r\n\tHEARTBEAT\020\006\022\027\n\023TRADE_ACCOUNT_LOG"
+    "IN\020\010\022\034\n\030TRADE_ACCOUNT_LIST_QUERY\020\t\022\034\n\030TR"
+    "ADE_ACCOUNT_DISCONNECT\020\r\022\025\n\021TRADE_FUNDS_"
+    "QUERY\020\016\022\020\n\014STRATEGY_ADD\020\024\022\023\n\017STRATEGY_MO"
+    "DIFY\020\025\022\022\n\016STRATEGY_QUERY\020\026\022\023\n\017STRATEGY_D"
+    "ELETE\020\027\022\032\n\026STRATEGY_RUNTIME_QUERY\020\030\022\022\n\016S"
+    "TRATEGY_START\020\031\022\022\n\016STRATEGY_PAUSE\020\032\022\021\n\rS"
+    "TRATEGY_STOP\020\033\022\023\n\017STRATEGY_ACTION\020\034\022\037\n\033T"
+    "RADE_EXECUTION_RULES_QUERY\020C\022\013\n\007AI_CHAT\020"
+    "D\022\r\n\tAI_CANCEL\020E\022\024\n\020MARKET_SUBSCRIBE\020(\022\026"
+    "\n\022MARKET_UNSUBSCRIBE\020)\022\026\n\022MARKET_QUOTE_Q"
+    "UERY\020*\022\025\n\021MARKET_BARS_QUERY\020+\022\035\n\031MARKET_"
+    "STOCK_SCREEN_QUERY\020F\022\033\n\027MARKET_SECURITIE"
+    "S_QUERY\020,\022\030\n\024MARKET_SECTORS_QUERY\020-\022$\n M"
+    "ARKET_SECTOR_CONSTITUENTS_QUERY\020.\022\025\n\021MAR"
+    "KET_QUOTE_PUSH\020/\022\025\n\021MARKET_DEPTH_PUSH\0200\022"
+    "\026\n\022TRADE_ORDER_SUBMIT\0201\022\026\n\022TRADE_ORDER_C"
+    "ANCEL\0202\022\030\n\024TRADE_POSITION_QUERY\0203\022\025\n\021TRA"
+    "DE_ORDER_QUERY\0204\022\024\n\020TRADE_DEAL_QUERY\0205\022\034"
+    "\n\030TRADE_ACCOUNT_STATE_PUSH\0206\022\024\n\020TRADE_OR"
+    "DER_PUSH\0207\022\024\n\020TRADE_TRADE_PUSH\0208\022\033\n\027TRAD"
+    "E_ACCOUNT_INFO_PUSH\0209\022\027\n\023TRADE_POSITION_"
+    "PUSH\020:\022\032\n\026SUPPORTED_BROKER_QUERY\020=\022\023\n\017WA"
+    "TCHLIST_QUERY\020>\022\021\n\rWATCHLIST_ADD\020\?\022\024\n\020WA"
+    "TCHLIST_REMOVE\020@\022\025\n\021TRADE_ACCOUNT_ADD\020A\022"
+    "\030\n\024TRADE_ACCOUNT_REMOVE\020B\"\004\010\002\020\002\"\004\010\004\020\004\"\004\010"
+    "\005\020\005\"\004\010\007\020\007*\nQUERY_AUTH*\013UPDATE_AUTH*\016QUER"
+    "Y_USERINFO*\010STRATEGY*\010HQMARKET*\007ACCOUNT*"
+    "\244\001\n\021TradeAccountState\022\030\n\024ACCOUNT_DISCONN"
+    "ECTED\020\000\022\025\n\021ACCOUNT_CONNECTED\020\001\022\021\n\rACCOUN"
+    "T_ERROR\020\002\022\026\n\022ACCOUNT_CONNECTING\020\003\022\031\n\025ACC"
+    "OUNT_SYNCHRONIZING\020\004\022\030\n\024ACCOUNT_RECONNEC"
+    "TING\020\005b\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_request_2eproto_deps[2] =
     {
@@ -1765,7 +1773,7 @@ static ::absl::once_flag descriptor_table_request_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_request_2eproto = {
     false,
     false,
-    8268,
+    8414,
     descriptor_table_protodef_request_2eproto,
     "request.proto",
     &descriptor_table_request_2eproto_once,
@@ -12171,6 +12179,54 @@ void RequestData::set_allocated_trade_positions(::request::TradePositionList* tr
   }
   // @@protoc_insertion_point(field_set_allocated:request.RequestData.trade_positions)
 }
+void RequestData::set_allocated_market_snapshot_query(::hqmarket::market::v1::MarketSnapshotQuery* market_snapshot_query) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  clear_payload();
+  if (market_snapshot_query) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::MessageLite*>(market_snapshot_query)->GetArena();
+    if (message_arena != submessage_arena) {
+      market_snapshot_query = ::google::protobuf::internal::GetOwnedMessage(message_arena, market_snapshot_query, submessage_arena);
+    }
+    set_has_market_snapshot_query();
+    _impl_.payload_.market_snapshot_query_ = market_snapshot_query;
+  }
+  // @@protoc_insertion_point(field_set_allocated:request.RequestData.market_snapshot_query)
+}
+void RequestData::clear_market_snapshot_query() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (payload_case() == kMarketSnapshotQuery) {
+    if (GetArena() == nullptr) {
+      delete _impl_.payload_.market_snapshot_query_;
+    } else if (::google::protobuf::internal::DebugHardenClearOneofMessageOnArena()) {
+      ::google::protobuf::internal::MaybePoisonAfterClear(_impl_.payload_.market_snapshot_query_);
+    }
+    clear_has_payload();
+  }
+}
+void RequestData::set_allocated_market_snapshot_page(::hqmarket::market::v1::MarketSnapshotPage* market_snapshot_page) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  clear_payload();
+  if (market_snapshot_page) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::MessageLite*>(market_snapshot_page)->GetArena();
+    if (message_arena != submessage_arena) {
+      market_snapshot_page = ::google::protobuf::internal::GetOwnedMessage(message_arena, market_snapshot_page, submessage_arena);
+    }
+    set_has_market_snapshot_page();
+    _impl_.payload_.market_snapshot_page_ = market_snapshot_page;
+  }
+  // @@protoc_insertion_point(field_set_allocated:request.RequestData.market_snapshot_page)
+}
+void RequestData::clear_market_snapshot_page() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (payload_case() == kMarketSnapshotPage) {
+    if (GetArena() == nullptr) {
+      delete _impl_.payload_.market_snapshot_page_;
+    } else if (::google::protobuf::internal::DebugHardenClearOneofMessageOnArena()) {
+      ::google::protobuf::internal::MaybePoisonAfterClear(_impl_.payload_.market_snapshot_page_);
+    }
+    clear_has_payload();
+  }
+}
 void RequestData::set_allocated_ai_chat_request(::request::ai::ChatRequest* ai_chat_request) {
   ::google::protobuf::Arena* message_arena = GetArena();
   clear_payload();
@@ -12360,6 +12416,12 @@ RequestData::RequestData(
         break;
       case kTradePositions:
         _impl_.payload_.trade_positions_ = ::google::protobuf::Message::CopyConstruct<::request::TradePositionList>(arena, *from._impl_.payload_.trade_positions_);
+        break;
+      case kMarketSnapshotQuery:
+        _impl_.payload_.market_snapshot_query_ = ::google::protobuf::Message::CopyConstruct<::hqmarket::market::v1::MarketSnapshotQuery>(arena, *from._impl_.payload_.market_snapshot_query_);
+        break;
+      case kMarketSnapshotPage:
+        _impl_.payload_.market_snapshot_page_ = ::google::protobuf::Message::CopyConstruct<::hqmarket::market::v1::MarketSnapshotPage>(arena, *from._impl_.payload_.market_snapshot_page_);
         break;
       case kAiChatRequest:
         _impl_.payload_.ai_chat_request_ = ::google::protobuf::Message::CopyConstruct<::request::ai::ChatRequest>(arena, *from._impl_.payload_.ai_chat_request_);
@@ -12604,6 +12666,22 @@ void RequestData::clear_payload() {
       }
       break;
     }
+    case kMarketSnapshotQuery: {
+      if (GetArena() == nullptr) {
+        delete _impl_.payload_.market_snapshot_query_;
+      } else if (::google::protobuf::internal::DebugHardenClearOneofMessageOnArena()) {
+        ::google::protobuf::internal::MaybePoisonAfterClear(_impl_.payload_.market_snapshot_query_);
+      }
+      break;
+    }
+    case kMarketSnapshotPage: {
+      if (GetArena() == nullptr) {
+        delete _impl_.payload_.market_snapshot_page_;
+      } else if (::google::protobuf::internal::DebugHardenClearOneofMessageOnArena()) {
+        ::google::protobuf::internal::MaybePoisonAfterClear(_impl_.payload_.market_snapshot_page_);
+      }
+      break;
+    }
     case kAiChatRequest: {
       if (GetArena() == nullptr) {
         delete _impl_.payload_.ai_chat_request_;
@@ -12688,16 +12766,16 @@ const ::google::protobuf::internal::ClassData* RequestData::GetClassData() const
   return _class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<3, 33, 29, 78, 7> RequestData::_table_ = {
+const ::_pbi::TcParseTable<3, 35, 31, 78, 9> RequestData::_table_ = {
   {
     PROTOBUF_FIELD_OFFSET(RequestData, _impl_._has_bits_),
     0, // no _extensions_
-    47, 56,  // max_field_number, fast_idx_mask
+    49, 56,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
     2324172682,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    33,  // num_field_entries
-    29,  // num_aux_entries
+    35,  // num_field_entries
+    31,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     _class_data_.base(),
     nullptr,  // post_loop_handler
@@ -12725,15 +12803,15 @@ const ::_pbi::TcParseTable<3, 33, 29, 78, 7> RequestData::_table_ = {
     {::_pbi::TcParser::FastUS1,
      {58, 63, 0, PROTOBUF_FIELD_OFFSET(RequestData, _impl_.error_message_)}},
   }}, {{
-    33, 0, 1,
-    32834, 20,
+    33, 0, 2,
+    66, 20, 65534, 34,
     65535, 65535
   }}, {{
     // .request.RequestType type = 1;
     {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.type_), -1, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kOpenEnum)},
     // map<string, string> extra = 3;
-    {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.extra_), -1, 28,
+    {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.extra_), -1, 30,
     (0 | ::_fl::kFcRepeated | ::_fl::kMap)},
     // uint64 id = 5;
     {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.id_), -1, 0,
@@ -12819,14 +12897,20 @@ const ::_pbi::TcParseTable<3, 33, 29, 78, 7> RequestData::_table_ = {
     // .request.ExecutionRules execution_rules = 44;
     {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.payload_.execution_rules_), _Internal::kOneofCaseOffset + 0, 24,
     (0 | ::_fl::kFcOneof | ::_fl::kMessage | ::_fl::kTvTable)},
-    // .request.ai.ChatRequest ai_chat_request = 45;
-    {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.payload_.ai_chat_request_), _Internal::kOneofCaseOffset + 0, 25,
+    // .hqmarket.market.v1.MarketSnapshotQuery market_snapshot_query = 45;
+    {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.payload_.market_snapshot_query_), _Internal::kOneofCaseOffset + 0, 25,
     (0 | ::_fl::kFcOneof | ::_fl::kMessage | ::_fl::kTvTable)},
-    // .request.ai.CancelRequest ai_cancel_request = 46;
-    {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.payload_.ai_cancel_request_), _Internal::kOneofCaseOffset + 0, 26,
+    // .hqmarket.market.v1.MarketSnapshotPage market_snapshot_page = 46;
+    {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.payload_.market_snapshot_page_), _Internal::kOneofCaseOffset + 0, 26,
     (0 | ::_fl::kFcOneof | ::_fl::kMessage | ::_fl::kTvTable)},
-    // .request.ai.ChatResponse ai_chat_response = 47;
-    {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.payload_.ai_chat_response_), _Internal::kOneofCaseOffset + 0, 27,
+    // .request.ai.ChatRequest ai_chat_request = 47;
+    {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.payload_.ai_chat_request_), _Internal::kOneofCaseOffset + 0, 27,
+    (0 | ::_fl::kFcOneof | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .request.ai.CancelRequest ai_cancel_request = 48;
+    {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.payload_.ai_cancel_request_), _Internal::kOneofCaseOffset + 0, 28,
+    (0 | ::_fl::kFcOneof | ::_fl::kMessage | ::_fl::kTvTable)},
+    // .request.ai.ChatResponse ai_chat_response = 49;
+    {PROTOBUF_FIELD_OFFSET(RequestData, _impl_.payload_.ai_chat_response_), _Internal::kOneofCaseOffset + 0, 29,
     (0 | ::_fl::kFcOneof | ::_fl::kMessage | ::_fl::kTvTable)},
   }}, {{
     {::_pbi::TcParser::GetTable<::hqmarket::market::v1::SubscriptionAck>()},
@@ -12854,6 +12938,8 @@ const ::_pbi::TcParseTable<3, 33, 29, 78, 7> RequestData::_table_ = {
     {::_pbi::TcParser::GetTable<::request::BrokerList>()},
     {::_pbi::TcParser::GetTable<::request::TradeAccountInfo>()},
     {::_pbi::TcParser::GetTable<::request::ExecutionRules>()},
+    {::_pbi::TcParser::GetTable<::hqmarket::market::v1::MarketSnapshotQuery>()},
+    {::_pbi::TcParser::GetTable<::hqmarket::market::v1::MarketSnapshotPage>()},
     {::_pbi::TcParser::GetTable<::request::ai::ChatRequest>()},
     {::_pbi::TcParser::GetTable<::request::ai::CancelRequest>()},
     {::_pbi::TcParser::GetTable<::request::ai::ChatResponse>()},
@@ -13125,21 +13211,33 @@ PROTOBUF_NOINLINE void RequestData::Clear() {
                   stream);
               break;
             }
+            case kMarketSnapshotQuery: {
+              target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                  45, *this_._impl_.payload_.market_snapshot_query_, this_._impl_.payload_.market_snapshot_query_->GetCachedSize(), target,
+                  stream);
+              break;
+            }
+            case kMarketSnapshotPage: {
+              target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+                  46, *this_._impl_.payload_.market_snapshot_page_, this_._impl_.payload_.market_snapshot_page_->GetCachedSize(), target,
+                  stream);
+              break;
+            }
             case kAiChatRequest: {
               target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
-                  45, *this_._impl_.payload_.ai_chat_request_, this_._impl_.payload_.ai_chat_request_->GetCachedSize(), target,
+                  47, *this_._impl_.payload_.ai_chat_request_, this_._impl_.payload_.ai_chat_request_->GetCachedSize(), target,
                   stream);
               break;
             }
             case kAiCancelRequest: {
               target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
-                  46, *this_._impl_.payload_.ai_cancel_request_, this_._impl_.payload_.ai_cancel_request_->GetCachedSize(), target,
+                  48, *this_._impl_.payload_.ai_cancel_request_, this_._impl_.payload_.ai_cancel_request_->GetCachedSize(), target,
                   stream);
               break;
             }
             case kAiChatResponse: {
               target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
-                  47, *this_._impl_.payload_.ai_chat_response_, this_._impl_.payload_.ai_chat_response_->GetCachedSize(), target,
+                  49, *this_._impl_.payload_.ai_chat_response_, this_._impl_.payload_.ai_chat_response_->GetCachedSize(), target,
                   stream);
               break;
             }
@@ -13359,19 +13457,31 @@ PROTOBUF_NOINLINE void RequestData::Clear() {
                             ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.payload_.trade_positions_);
               break;
             }
-            // .request.ai.ChatRequest ai_chat_request = 45;
+            // .hqmarket.market.v1.MarketSnapshotQuery market_snapshot_query = 45;
+            case kMarketSnapshotQuery: {
+              total_size += 2 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.payload_.market_snapshot_query_);
+              break;
+            }
+            // .hqmarket.market.v1.MarketSnapshotPage market_snapshot_page = 46;
+            case kMarketSnapshotPage: {
+              total_size += 2 +
+                            ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.payload_.market_snapshot_page_);
+              break;
+            }
+            // .request.ai.ChatRequest ai_chat_request = 47;
             case kAiChatRequest: {
               total_size += 2 +
                             ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.payload_.ai_chat_request_);
               break;
             }
-            // .request.ai.CancelRequest ai_cancel_request = 46;
+            // .request.ai.CancelRequest ai_cancel_request = 48;
             case kAiCancelRequest: {
               total_size += 2 +
                             ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.payload_.ai_cancel_request_);
               break;
             }
-            // .request.ai.ChatResponse ai_chat_response = 47;
+            // .request.ai.ChatResponse ai_chat_response = 49;
             case kAiChatResponse: {
               total_size += 2 +
                             ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.payload_.ai_chat_response_);
@@ -13642,6 +13752,24 @@ void RequestData::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::goo
               ::google::protobuf::Message::CopyConstruct<::request::TradePositionList>(arena, *from._impl_.payload_.trade_positions_);
         } else {
           _this->_impl_.payload_.trade_positions_->MergeFrom(from._internal_trade_positions());
+        }
+        break;
+      }
+      case kMarketSnapshotQuery: {
+        if (oneof_needs_init) {
+          _this->_impl_.payload_.market_snapshot_query_ =
+              ::google::protobuf::Message::CopyConstruct<::hqmarket::market::v1::MarketSnapshotQuery>(arena, *from._impl_.payload_.market_snapshot_query_);
+        } else {
+          _this->_impl_.payload_.market_snapshot_query_->MergeFrom(from._internal_market_snapshot_query());
+        }
+        break;
+      }
+      case kMarketSnapshotPage: {
+        if (oneof_needs_init) {
+          _this->_impl_.payload_.market_snapshot_page_ =
+              ::google::protobuf::Message::CopyConstruct<::hqmarket::market::v1::MarketSnapshotPage>(arena, *from._impl_.payload_.market_snapshot_page_);
+        } else {
+          _this->_impl_.payload_.market_snapshot_page_->MergeFrom(from._internal_market_snapshot_page());
         }
         break;
       }

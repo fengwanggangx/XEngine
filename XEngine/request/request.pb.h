@@ -7602,9 +7602,11 @@ class RequestData final : public ::google::protobuf::Message
     kTradeOrders = 36,
     kTrades = 37,
     kTradePositions = 38,
-    kAiChatRequest = 45,
-    kAiCancelRequest = 46,
-    kAiChatResponse = 47,
+    kMarketSnapshotQuery = 45,
+    kMarketSnapshotPage = 46,
+    kAiChatRequest = 47,
+    kAiCancelRequest = 48,
+    kAiChatResponse = 49,
     PAYLOAD_NOT_SET = 0,
   };
   static inline const RequestData* internal_default_instance() {
@@ -7728,9 +7730,11 @@ class RequestData final : public ::google::protobuf::Message
     kTradeOrdersFieldNumber = 36,
     kTradesFieldNumber = 37,
     kTradePositionsFieldNumber = 38,
-    kAiChatRequestFieldNumber = 45,
-    kAiCancelRequestFieldNumber = 46,
-    kAiChatResponseFieldNumber = 47,
+    kMarketSnapshotQueryFieldNumber = 45,
+    kMarketSnapshotPageFieldNumber = 46,
+    kAiChatRequestFieldNumber = 47,
+    kAiCancelRequestFieldNumber = 48,
+    kAiChatResponseFieldNumber = 49,
   };
   // map<string, string> extra = 3;
   int extra_size() const;
@@ -8264,7 +8268,45 @@ class RequestData final : public ::google::protobuf::Message
   ::request::TradePositionList* _internal_mutable_trade_positions();
 
   public:
-  // .request.ai.ChatRequest ai_chat_request = 45;
+  // .hqmarket.market.v1.MarketSnapshotQuery market_snapshot_query = 45;
+  bool has_market_snapshot_query() const;
+  private:
+  bool _internal_has_market_snapshot_query() const;
+
+  public:
+  void clear_market_snapshot_query() ;
+  const ::hqmarket::market::v1::MarketSnapshotQuery& market_snapshot_query() const;
+  PROTOBUF_NODISCARD ::hqmarket::market::v1::MarketSnapshotQuery* release_market_snapshot_query();
+  ::hqmarket::market::v1::MarketSnapshotQuery* mutable_market_snapshot_query();
+  void set_allocated_market_snapshot_query(::hqmarket::market::v1::MarketSnapshotQuery* value);
+  void unsafe_arena_set_allocated_market_snapshot_query(::hqmarket::market::v1::MarketSnapshotQuery* value);
+  ::hqmarket::market::v1::MarketSnapshotQuery* unsafe_arena_release_market_snapshot_query();
+
+  private:
+  const ::hqmarket::market::v1::MarketSnapshotQuery& _internal_market_snapshot_query() const;
+  ::hqmarket::market::v1::MarketSnapshotQuery* _internal_mutable_market_snapshot_query();
+
+  public:
+  // .hqmarket.market.v1.MarketSnapshotPage market_snapshot_page = 46;
+  bool has_market_snapshot_page() const;
+  private:
+  bool _internal_has_market_snapshot_page() const;
+
+  public:
+  void clear_market_snapshot_page() ;
+  const ::hqmarket::market::v1::MarketSnapshotPage& market_snapshot_page() const;
+  PROTOBUF_NODISCARD ::hqmarket::market::v1::MarketSnapshotPage* release_market_snapshot_page();
+  ::hqmarket::market::v1::MarketSnapshotPage* mutable_market_snapshot_page();
+  void set_allocated_market_snapshot_page(::hqmarket::market::v1::MarketSnapshotPage* value);
+  void unsafe_arena_set_allocated_market_snapshot_page(::hqmarket::market::v1::MarketSnapshotPage* value);
+  ::hqmarket::market::v1::MarketSnapshotPage* unsafe_arena_release_market_snapshot_page();
+
+  private:
+  const ::hqmarket::market::v1::MarketSnapshotPage& _internal_market_snapshot_page() const;
+  ::hqmarket::market::v1::MarketSnapshotPage* _internal_mutable_market_snapshot_page();
+
+  public:
+  // .request.ai.ChatRequest ai_chat_request = 47;
   bool has_ai_chat_request() const;
   private:
   bool _internal_has_ai_chat_request() const;
@@ -8283,7 +8325,7 @@ class RequestData final : public ::google::protobuf::Message
   ::request::ai::ChatRequest* _internal_mutable_ai_chat_request();
 
   public:
-  // .request.ai.CancelRequest ai_cancel_request = 46;
+  // .request.ai.CancelRequest ai_cancel_request = 48;
   bool has_ai_cancel_request() const;
   private:
   bool _internal_has_ai_cancel_request() const;
@@ -8302,7 +8344,7 @@ class RequestData final : public ::google::protobuf::Message
   ::request::ai::CancelRequest* _internal_mutable_ai_cancel_request();
 
   public:
-  // .request.ai.ChatResponse ai_chat_response = 47;
+  // .request.ai.ChatResponse ai_chat_response = 49;
   bool has_ai_chat_response() const;
   private:
   bool _internal_has_ai_chat_response() const;
@@ -8350,6 +8392,8 @@ class RequestData final : public ::google::protobuf::Message
   void set_has_trade_orders();
   void set_has_trades();
   void set_has_trade_positions();
+  void set_has_market_snapshot_query();
+  void set_has_market_snapshot_page();
   void set_has_ai_chat_request();
   void set_has_ai_cancel_request();
   void set_has_ai_chat_response();
@@ -8357,8 +8401,8 @@ class RequestData final : public ::google::protobuf::Message
   inline void clear_has_payload();
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      3, 33, 29,
-      78, 7>
+      3, 35, 31,
+      78, 9>
       _table_;
 
   friend class ::google::protobuf::MessageLite;
@@ -8413,6 +8457,8 @@ class RequestData final : public ::google::protobuf::Message
       ::request::TradeOrderList* trade_orders_;
       ::request::TradeList* trades_;
       ::request::TradePositionList* trade_positions_;
+      ::hqmarket::market::v1::MarketSnapshotQuery* market_snapshot_query_;
+      ::hqmarket::market::v1::MarketSnapshotPage* market_snapshot_page_;
       ::request::ai::ChatRequest* ai_chat_request_;
       ::request::ai::CancelRequest* ai_cancel_request_;
       ::request::ai::ChatResponse* ai_chat_response_;
@@ -16710,7 +16756,143 @@ inline ::request::TradePositionList* RequestData::mutable_trade_positions() ABSL
   return _msg;
 }
 
-// .request.ai.ChatRequest ai_chat_request = 45;
+// .hqmarket.market.v1.MarketSnapshotQuery market_snapshot_query = 45;
+inline bool RequestData::has_market_snapshot_query() const {
+  return payload_case() == kMarketSnapshotQuery;
+}
+inline bool RequestData::_internal_has_market_snapshot_query() const {
+  return payload_case() == kMarketSnapshotQuery;
+}
+inline void RequestData::set_has_market_snapshot_query() {
+  _impl_._oneof_case_[0] = kMarketSnapshotQuery;
+}
+inline ::hqmarket::market::v1::MarketSnapshotQuery* RequestData::release_market_snapshot_query() {
+  // @@protoc_insertion_point(field_release:request.RequestData.market_snapshot_query)
+  if (payload_case() == kMarketSnapshotQuery) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.market_snapshot_query_;
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.payload_.market_snapshot_query_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::hqmarket::market::v1::MarketSnapshotQuery& RequestData::_internal_market_snapshot_query() const {
+  return payload_case() == kMarketSnapshotQuery ? *_impl_.payload_.market_snapshot_query_ : reinterpret_cast<::hqmarket::market::v1::MarketSnapshotQuery&>(::hqmarket::market::v1::_MarketSnapshotQuery_default_instance_);
+}
+inline const ::hqmarket::market::v1::MarketSnapshotQuery& RequestData::market_snapshot_query() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:request.RequestData.market_snapshot_query)
+  return _internal_market_snapshot_query();
+}
+inline ::hqmarket::market::v1::MarketSnapshotQuery* RequestData::unsafe_arena_release_market_snapshot_query() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:request.RequestData.market_snapshot_query)
+  if (payload_case() == kMarketSnapshotQuery) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.market_snapshot_query_;
+    _impl_.payload_.market_snapshot_query_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestData::unsafe_arena_set_allocated_market_snapshot_query(::hqmarket::market::v1::MarketSnapshotQuery* value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_payload();
+  if (value) {
+    set_has_market_snapshot_query();
+    _impl_.payload_.market_snapshot_query_ = value;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:request.RequestData.market_snapshot_query)
+}
+inline ::hqmarket::market::v1::MarketSnapshotQuery* RequestData::_internal_mutable_market_snapshot_query() {
+  if (payload_case() != kMarketSnapshotQuery) {
+    clear_payload();
+    set_has_market_snapshot_query();
+    _impl_.payload_.market_snapshot_query_ =
+        ::google::protobuf::Message::DefaultConstruct<::hqmarket::market::v1::MarketSnapshotQuery>(GetArena());
+  }
+  return _impl_.payload_.market_snapshot_query_;
+}
+inline ::hqmarket::market::v1::MarketSnapshotQuery* RequestData::mutable_market_snapshot_query() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::hqmarket::market::v1::MarketSnapshotQuery* _msg = _internal_mutable_market_snapshot_query();
+  // @@protoc_insertion_point(field_mutable:request.RequestData.market_snapshot_query)
+  return _msg;
+}
+
+// .hqmarket.market.v1.MarketSnapshotPage market_snapshot_page = 46;
+inline bool RequestData::has_market_snapshot_page() const {
+  return payload_case() == kMarketSnapshotPage;
+}
+inline bool RequestData::_internal_has_market_snapshot_page() const {
+  return payload_case() == kMarketSnapshotPage;
+}
+inline void RequestData::set_has_market_snapshot_page() {
+  _impl_._oneof_case_[0] = kMarketSnapshotPage;
+}
+inline ::hqmarket::market::v1::MarketSnapshotPage* RequestData::release_market_snapshot_page() {
+  // @@protoc_insertion_point(field_release:request.RequestData.market_snapshot_page)
+  if (payload_case() == kMarketSnapshotPage) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.market_snapshot_page_;
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.payload_.market_snapshot_page_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::hqmarket::market::v1::MarketSnapshotPage& RequestData::_internal_market_snapshot_page() const {
+  return payload_case() == kMarketSnapshotPage ? *_impl_.payload_.market_snapshot_page_ : reinterpret_cast<::hqmarket::market::v1::MarketSnapshotPage&>(::hqmarket::market::v1::_MarketSnapshotPage_default_instance_);
+}
+inline const ::hqmarket::market::v1::MarketSnapshotPage& RequestData::market_snapshot_page() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:request.RequestData.market_snapshot_page)
+  return _internal_market_snapshot_page();
+}
+inline ::hqmarket::market::v1::MarketSnapshotPage* RequestData::unsafe_arena_release_market_snapshot_page() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:request.RequestData.market_snapshot_page)
+  if (payload_case() == kMarketSnapshotPage) {
+    clear_has_payload();
+    auto* temp = _impl_.payload_.market_snapshot_page_;
+    _impl_.payload_.market_snapshot_page_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestData::unsafe_arena_set_allocated_market_snapshot_page(::hqmarket::market::v1::MarketSnapshotPage* value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_payload();
+  if (value) {
+    set_has_market_snapshot_page();
+    _impl_.payload_.market_snapshot_page_ = value;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:request.RequestData.market_snapshot_page)
+}
+inline ::hqmarket::market::v1::MarketSnapshotPage* RequestData::_internal_mutable_market_snapshot_page() {
+  if (payload_case() != kMarketSnapshotPage) {
+    clear_payload();
+    set_has_market_snapshot_page();
+    _impl_.payload_.market_snapshot_page_ =
+        ::google::protobuf::Message::DefaultConstruct<::hqmarket::market::v1::MarketSnapshotPage>(GetArena());
+  }
+  return _impl_.payload_.market_snapshot_page_;
+}
+inline ::hqmarket::market::v1::MarketSnapshotPage* RequestData::mutable_market_snapshot_page() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::hqmarket::market::v1::MarketSnapshotPage* _msg = _internal_mutable_market_snapshot_page();
+  // @@protoc_insertion_point(field_mutable:request.RequestData.market_snapshot_page)
+  return _msg;
+}
+
+// .request.ai.ChatRequest ai_chat_request = 47;
 inline bool RequestData::has_ai_chat_request() const {
   return payload_case() == kAiChatRequest;
 }
@@ -16778,7 +16960,7 @@ inline ::request::ai::ChatRequest* RequestData::mutable_ai_chat_request() ABSL_A
   return _msg;
 }
 
-// .request.ai.CancelRequest ai_cancel_request = 46;
+// .request.ai.CancelRequest ai_cancel_request = 48;
 inline bool RequestData::has_ai_cancel_request() const {
   return payload_case() == kAiCancelRequest;
 }
@@ -16846,7 +17028,7 @@ inline ::request::ai::CancelRequest* RequestData::mutable_ai_cancel_request() AB
   return _msg;
 }
 
-// .request.ai.ChatResponse ai_chat_response = 47;
+// .request.ai.ChatResponse ai_chat_response = 49;
 inline bool RequestData::has_ai_chat_response() const {
   return payload_case() == kAiChatResponse;
 }
