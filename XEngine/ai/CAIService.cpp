@@ -96,6 +96,64 @@ namespace
 		}
 		return CSecurity(code, '6' == code.front() ? Exchange::sse : Exchange::szse);
 	}
+	bool ReadExitOrBreakout(const std::string& type, const rapidjson::Value& args,
+		strategy::_TyParameters& parameters, std::string& error)
+	{
+		error = "请明确触发条件、买卖方向和股数，卖出全部请注明全部。";
+		parameters["auto_rearm"] = "0";
+		bool all = false;
+		for (const auto& field : args.GetObject())
+		{
+			std::string key(field.name.GetString(), field.name.GetStringLength());
+			if (key == "security")
+				continue;
+			if (key == "sell_all" && field.value.IsBool())
+			{
+				all = field.value.GetBool();
+				continue;
+			}
+			if (key == "buy_value" || key == "sell_value")
+			{
+				if (!field.value.IsInt64() || field.value.GetInt64() <= 0)
+					return false;
+				parameters[key] = std::to_string(field.value.GetInt64());
+				continue;
+			}
+			if (!field.value.IsString() || key == "auto_rearm" || key == "buy_mode" ||
+				key == "sell_mode" || key.ends_with("_enabled") || key.find('|') != std::string::npos)
+				return false;
+			parameters[key].assign(field.value.GetString(), field.value.GetStringLength());
+		}
+		if (type == "price_breakout" && (!parameters.contains("direction") || !parameters.contains("action")))
+			return false;
+		if (strategy::Value(parameters, "action") == "buy")
+		{
+			if (!parameters.contains("buy_value") || parameters.contains("sell_value") || args.HasMember("sell_all"))
+				return false;
+			parameters["buy_mode"] = "quantity";
+		}
+		else
+		{
+			if (parameters.contains("buy_value") || all == parameters.contains("sell_value"))
+				return false;
+			parameters["sell_mode"] = all ? "all" : "quantity";
+		}
+		if (type == "take_profit_stop_loss")
+		{
+			for (const std::string prefix : { "take_profit", "stop_loss" })
+			{
+				bool enabled = parameters.contains(prefix + "_value");
+				if (enabled != parameters.contains(prefix + "_mode"))
+					return false;
+				parameters[prefix + "_enabled"] = enabled ? "1" : "0";
+			}
+		}
+		if (type == "trailing_take_profit" && (!parameters.contains("activation_mode") || !parameters.contains("drawdown_mode")))
+			return false;
+		strategy::CSettings settings;
+		return strategy::CSettings::Read(type, parameters, settings, error);
+	}
+
 	CSecurity ParsePositionSecurity(const std::string& symbol)
 	{
 		std::size_t separator = symbol.rfind('.');
@@ -254,14 +312,14 @@ struct CAIService::CTurn
 		});
 	}
 
-	void Draft(const CSecurity& security, const strategy::_TyParameters& parameters) const
+	void Draft(const CSecurity& security, const std::string& type, const strategy::_TyParameters& parameters) const
 	{
 		_TyChatResponse response = MakeReply(m_request, m_conversation, _TyChatResponse::COMPLETE,
-			"已生成双均线策略草稿，请核对触发条件和交易数量。");
+			"已生成未启用的策略草稿，请核对证券、触发条件和交易数量。");
 		request::ai::Result* pResult = response.mutable_result();
 		pResult->set_result_id(std::to_string(m_request.GetId()));
 		request::ai::StrategyDraft* pDraft = pResult->mutable_strategy_draft();
-		pDraft->set_strategy_type("dual_ma_cross");
+		pDraft->set_strategy_type(type);
 		pDraft->mutable_security()->set_code(security.m_code);
 		pDraft->mutable_security()->set_exchange(GetMarketString(security.m_market));
 		pDraft->mutable_security()->set_name(security.m_name);
@@ -595,12 +653,14 @@ struct CAIService::CTurn
 
 	void ApplyPlan(CHQService& market, const std::string& plan, const std::string& text, const std::string& previousCode, const _TyPositionReader& reader) const
 	{
+		if (!IsPending())
+			return;
 		rapidjson::Document document;
 		document.Parse(plan.data(), plan.size());
 		if (!document.IsObject() || !document.HasMember("tool") || !document["tool"].IsString() ||
 			!document.HasMember("arguments") || !document["arguments"].IsObject())
 		{
-			Finish(_TyChatResponse::COMPLETE, "请说明要查询的证券，或提供双均线策略的证券、周期、长短窗口和买入股数。");
+			Finish(_TyChatResponse::COMPLETE, "请说明行情、选股或持仓查询条件。生成策略草稿请提供证券、触发条件和股数，卖出全部请明确注明。");
 			return;
 		}
 		const rapidjson::Value& args = document["arguments"];
@@ -654,21 +714,26 @@ struct CAIService::CTurn
 			});
 			return;
 		}
-		if ("draft_dual_ma" != tool)
+		const std::string type = tool == "draft_dual_ma" ? "dual_ma_cross" :
+			tool == "draft_take_profit_stop_loss" ? "take_profit_stop_loss" :
+			tool == "draft_trailing_take_profit" ? "trailing_take_profit" :
+			tool == "draft_price_breakout" ? "price_breakout" : "";
+		if (type.empty())
 		{
-			Finish(_TyChatResponse::COMPLETE, "当前支持行情查询和双均线草稿。");
+			Finish(_TyChatResponse::COMPLETE, "暂不支持该操作。可查询行情、选股、分析持仓或生成策略草稿。");
 			return;
 		}
 		strategy::_TyParameters parameters;
 		std::string error;
-		if (!ReadDraftParameters(args, parameters, error))
+		if (!(type == "dual_ma_cross" ? ReadDraftParameters(args, parameters, error) :
+			ReadExitOrBreakout(type, args, parameters, error)))
 		{
 			Finish(_TyChatResponse::COMPLETE, error);
 			return;
 		}
-		Resolve(market, requested, [turn = *this, parameters = std::move(parameters)](const CSecurity& security)
+		Resolve(market, requested, [turn = *this, type, parameters = std::move(parameters)](const CSecurity& security)
 		{
-			turn.Draft(security, parameters);
+			turn.Draft(security, type, parameters);
 		});
 	}
 
@@ -678,7 +743,7 @@ struct CAIService::CTurn
 		{
 			return;
 		}
-		market.QueryQuote(security, [turn = *this, name = security.m_name](const CRequest& marketReply)
+		market.QueryQuote(security, [turn = *this, security](const CRequest& marketReply)
 		{
 			std::optional<std::pair<int, std::string>> errorInfo = marketReply.GetErrorInfo();
 			const _TyReqData& data = marketReply.GetData();
@@ -690,6 +755,11 @@ struct CAIService::CTurn
 			}
 
 			const _TyQuoteData& quote = data.has_quote() ? data.quote() : data.query_response().quote();
+			if (security.m_code != quote.security().symbol() || security.m_market != static_cast<Exchange>(quote.security().exchange()))
+			{
+				turn.Finish(_TyChatResponse::FAILED, "行情返回的证券与请求不一致，请重新查询。");
+				return;
+			}
 			_TyChatResponse result = MakeReply(turn.m_request, turn.m_conversation, _TyChatResponse::COMPLETE,
 				quote.stale() ? "已显示最后可用行情，数据可能已过期。" : "已在右侧显示行情。");
 			request::ai::Result* pResult = result.mutable_result();
@@ -699,7 +769,7 @@ struct CAIService::CTurn
 			request::ai::StockRow* pRow = pDetail->mutable_quote();
 			pRow->mutable_security()->set_code(quote.security().symbol());
 			pRow->mutable_security()->set_exchange(GetMarketString(static_cast<Exchange>(quote.security().exchange())));
-			pRow->mutable_security()->set_name(name);
+			pRow->mutable_security()->set_name(security.m_name);
 			if (0 < quote.last_price() && 0 <= quote.price_scale() && 9 >= quote.price_scale())
 			{
 				pDetail->set_last_price(static_cast<double>(quote.last_price()) / std::pow(10.0, quote.price_scale()));
@@ -757,7 +827,9 @@ void CAIService::OnRequest(const CRequest& req)
 	std::string conversation;
 	std::string previousCode;
 	std::string error;
-	bool strategyMentioned = (std::string::npos != chat.text().find("策略")) || (std::string::npos != chat.text().find("均线"));
+	bool strategyMentioned = (std::string::npos != chat.text().find("策略")) || (std::string::npos != chat.text().find("均线")) ||
+		chat.text().find("止盈") != std::string::npos || chat.text().find("止损") != std::string::npos ||
+		chat.text().find("草稿") != std::string::npos || chat.text().find("突破买入") != std::string::npos;
 	CSecurity security = strategyMentioned ? CSecurity{} : ParseSecurity(chat.text());
 	{
 		std::lock_guard<std::mutex> lock(m_state->m_mutex);
@@ -793,8 +865,8 @@ void CAIService::OnRequest(const CRequest& req)
 		return;
 	}
 	CTurn turn{ m_state, req, conversation };
-	if ((std::string::npos != chat.text().find("持仓")) || (std::string::npos != chat.text().find("仓位")) ||
-		(std::string::npos != chat.text().find("集中度")))
+	if (!strategyMentioned && ((std::string::npos != chat.text().find("持仓")) || (std::string::npos != chat.text().find("仓位")) ||
+		(std::string::npos != chat.text().find("集中度"))))
 	{
 		turn.Positions(m_market, m_position_reader);
 		return;

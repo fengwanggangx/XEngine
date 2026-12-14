@@ -180,6 +180,18 @@ public:
 			responses.clear();
 			responseIds.clear();
 			Check(market.OnReply(marketReply) && responses.empty(), "cancelled AI result is discarded");
+			question.SetId(1003);
+			chat.set_request_id("1003");
+			question.SetData(chat);
+			ai.OnRequest(question);
+			marketReply.SetId(sent.back().GetId());
+			data.mutable_quote()->mutable_security()->set_symbol("600000");
+			marketReply.SetData(data);
+			Check(market.OnReply(marketReply) && responses.size() == 1 &&
+				responses.back().GetData().ai_chat_response().status() == request::ai::ChatResponse::FAILED &&
+				!responses.back().GetData().ai_chat_response().has_result(), "wrong symbol must not become follow-up context");
+			responses.clear();
+			responseIds.clear();
 			sent.clear();
 		}
 		{
@@ -277,7 +289,11 @@ public:
 			CHQService market(&session);
 			CAIService ai(market, [](const std::string& text, const std::string&, CAIService::_TyPlanHandler&& handler)
 			{
-				if ("exclude ST" == text)
+				if (text.starts_with("{"))
+				{
+					handler(std::string(text), true);
+				}
+				else if ("exclude ST" == text)
 				{
 					handler(R"({"tool":"screen_stocks","arguments":{"exclude_st":true}})", true);
 				}
@@ -347,6 +363,36 @@ public:
 			ai.OnRequest(question);
 			Check("000001" == responses.back().GetData().ai_chat_response().result().strategy_draft().security().code(),
 				"draft uses the second security in the named result");
+			int draftId = 1050;
+			auto checkDraft = [&](const std::string& plan, const std::string& expected)
+			{
+				question.SetId(++draftId);
+				chat.set_request_id(std::to_string(draftId));
+				chat.set_text(plan);
+				question.SetData(chat);
+				auto count = responses.size();
+				ai.OnRequest(question);
+				Check(responses.size() == count + 1, "draft must complete locally");
+				const auto& result = responses.back().GetData().ai_chat_response().result();
+				if (result.has_strategy_draft() != !expected.empty() || result.strategy_draft().strategy_type() != expected)
+				{
+					std::cerr << "Draft case " << draftId << ": " << responses.back().GetData().ai_chat_response().reply() << std::endl;
+					Check(false, "incorrect strategy draft or invalid plan accepted");
+				}
+				if (!expected.empty())
+				{
+					Check(result.strategy_draft().parameters().at("auto_rearm") == "0", "draft cannot automatically rearm");
+				}
+			};
+			checkDraft(R"({"tool":"draft_take_profit_stop_loss","arguments":{"security":"#2","take_profit_mode":"percent","take_profit_value":"10","stop_loss_mode":"percent","stop_loss_value":"5","sell_all":true}})", "take_profit_stop_loss");
+			checkDraft(R"({"tool":"draft_trailing_take_profit","arguments":{"security":"#1","activation_mode":"price","activation_value":"20","drawdown_mode":"percent","drawdown_value":"3","sell_value":100}})", "trailing_take_profit");
+			checkDraft(R"({"tool":"draft_price_breakout","arguments":{"security":"#1","direction":"up","trigger_price":"12.50","action":"buy","buy_value":100}})", "price_breakout");
+			checkDraft(R"({"tool":"draft_price_breakout","arguments":{"security":"#1","direction":"down","trigger_price":"12","action":"sell","sell_all":true}})", "price_breakout");
+			checkDraft(R"({"tool":"draft_price_breakout","arguments":{"security":"#1","direction":"up","trigger_price":"12","action":"buy"}})", "");
+			checkDraft(R"({"tool":"draft_take_profit_stop_loss","arguments":{"security":"#1","stop_loss_mode":"percent","stop_loss_value":"100","sell_all":true}})", "");
+			checkDraft(R"({"tool":"draft_trailing_take_profit","arguments":{"security":"#1","activation_mode":"price","activation_value":"20","drawdown_mode":"percent","drawdown_value":"3","auto_rearm":"1","sell_all":true}})", "");
+			chat.set_result_id("1019");
+			checkDraft(R"({"tool":"draft_price_breakout","arguments":{"security":"#1","direction":"up","trigger_price":"12.50","action":"buy","buy_value":100}})", "");
 			sent.clear();
 			responses.clear();
 			responseIds.clear();
