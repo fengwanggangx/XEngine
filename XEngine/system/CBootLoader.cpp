@@ -1,3 +1,4 @@
+#include "CShutdownSignal.h"
 #include "CBootLoader.h"
 #include "../database/CDBEngine.h"
 #include "../database/IDataBase.h"
@@ -240,6 +241,10 @@ bool CBootLoader::Run()
 		m_last_error = "HQMarket session configuration is invalid";
 		return false;
 	}
+	CShutdownSignal shutdown([this]()
+	{
+		Stop();
+	});
 	bool tcpSucceeded = false;
 	std::jthread tcpServerThread([this, &tcpSucceeded]()
 	{
@@ -258,7 +263,7 @@ bool CBootLoader::Run()
 	return true;
 }
 
-void CBootLoader::Finalize()
+void CBootLoader::Stop()
 {
 	if (nullptr != m_http_server)
 	{
@@ -268,6 +273,11 @@ void CBootLoader::Finalize()
 	{
 		m_tcp_server->ShutDown();
 	}
+}
+
+void CBootLoader::Finalize()
+{
+	Stop();
 	// Quiesce request callbacks before stopping the services they borrow.
 	if (nullptr != m_tcp_server)
 	{
