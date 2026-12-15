@@ -143,7 +143,11 @@ bool CEngineCenter::BroadcastTrade(const CRequest& req)
 	std::unordered_set<std::string> users;
 	for (const db::_TyRow& row : owners.m_rows)
 	{
-		users.emplace(db::to_string(row.at(0)));
+		const auto user = db::to_string(row.at(0));
+		if (m_account_service && m_account_service->IsVerified(user, account))
+		{
+			users.emplace(user);
+		}
 	}
 	std::vector<net::_TyConnectionId> clients;
 	{
@@ -213,6 +217,7 @@ bool CEngineCenter::Login(const CRequest& req, std::string& strToken)
 
 	response.SetExtraData("user_id", db::to_string(table.m_rows.front().at(0)));
 	response.SetExtraData("user", db::to_string(table.m_rows.front().at(1)));
+	strUser = db::to_string(table.m_rows.front().at(1));
 	strToken = utility::MakeSaltHex();
 	{
 		std::lock_guard<std::mutex> lock(m_state_mutex);
@@ -551,7 +556,30 @@ bool CEngineCenter::HandleStrategyRequest(net::_TyConnectionId id, const CReques
 		net::SendError(id, req, InvalidRequest, "invalid strategy request");
 		return false;
 	}
-	return m_strategy_service->OnRequest(req);
+	const auto auth = IsAuthenticated(id);
+	auto dbConn = CDBEngine::InstanceRef().GetDBPtr(db::em_database::mysql);
+	if (!auth.first || !dbConn || !m_account_service)
+	{
+		net::SendError(id, req, AuthenticationRequired, "Strategy authorization unavailable");
+		return false;
+	}
+	CStrategyService::AccountScope scope;
+	const auto& bindings = dbConn->ExecQuery("SELECT a.broker_id,a.account FROM table_account a JOIN table_user u ON u.user_id=a.user_id WHERE u.status=1 AND u.user=" + utility::Utf8Literal(auth.second));
+	if (bindings.m_columns.empty())
+	{
+		net::SendError(id, req, StorageUnavailable, "Cannot read strategy account bindings");
+		return false;
+	}
+	for (const auto& row : bindings.m_rows)
+	{
+		_TyAccount account{ std::stoull(db::to_string(row.at(0))), db::to_string(row.at(1)) };
+		if (m_account_service->IsVerified(auth.second, account))
+		{
+			scope.emplace(account);
+		}
+	}
+	dbConn.reset();
+	return m_strategy_service->OnRequest(req, scope);
 }
 
 int CEngineCenter::OnClientNetEvent(const net::CNetEvent& ev)
@@ -605,6 +633,10 @@ bool CEngineCenter::HandleTradeAccountRequest(net::_TyConnectionId id, const CRe
 			record->set_site(db::to_string(row.at(2)));
 			record->set_broker_name(db::to_string(row.at(3)));
 			record->set_name(db::to_string(row.at(4)));
+			if (!m_account_service->IsVerified(strUser, FmtAccount(*record)))
+			{
+				continue;
+			}
 			CAccountInfo info = m_account_service->GetAccountInfo(FmtAccount(*record));
 			record->set_state(static_cast<request::TradeAccountState>(info.m_state));
 			record->set_last_error(info.m_last_error);
@@ -624,6 +656,11 @@ bool CEngineCenter::HandleTradeAccountRequest(net::_TyConnectionId id, const CRe
 	std::string strWhere = "user_id=" + strUserId + " AND broker_id=" + std::to_string(account.first) + " AND account=" + utility::Utf8Literal(account.second);
 	if (_TyRequest::TRADE_ACCOUNT_ADD == type)
 	{
+		if (m_account_service->IsVerified(strUser, account) && m_account_service->IsInUse(account))
+		{
+			SendResponse(req, InvalidRequest, "请先停止关联策略再修改账户");
+			return false;
+		}
 		std::string strSite = req.GetExtraData("site");
 		std::string strPassword = req.GetExtraData("password");
 		if (strSite.empty() || 64 < strSite.size() || strPassword.empty() || 128 < strPassword.size())
@@ -637,6 +674,7 @@ bool CEngineCenter::HandleTradeAccountRequest(net::_TyConnectionId id, const CRe
 			SendResponse(req, StorageUnavailable, "保存交易账户失败");
 			return false;
 		}
+		m_account_service->Revoke(strUser, account);
 		SendResponse(req, 0, "交易账户已保存");
 		return true;
 	}
@@ -663,6 +701,7 @@ bool CEngineCenter::HandleTradeAccountRequest(net::_TyConnectionId id, const CRe
 			SendResponse(req, StorageUnavailable, "移除交易账户失败");
 			return false;
 		}
+		m_account_service->Revoke(strUser, account);
 		SendResponse(req, 0, "交易账户已移除");
 		return true;
 	}
@@ -672,6 +711,11 @@ bool CEngineCenter::HandleTradeAccountRequest(net::_TyConnectionId id, const CRe
 		login.SetExtraData("site", db::to_string(table.m_rows.front().at(0)));
 		login.SetExtraData("password", db::to_string(table.m_rows.front().at(1)));
 		return m_account_service->OnRequest(login, strUser);
+	}
+	if (!m_account_service->IsVerified(strUser, account))
+	{
+		SendResponse(req, AuthenticationRequired, "请先验证交易账户");
+		return false;
 	}
 	return m_account_service->OnRequest(req, strUser);
 }
@@ -708,7 +752,7 @@ std::optional<CTradeService::CPositionBook> CEngineCenter::ReadAIPositions(net::
 bool CEngineCenter::IsOwnedAccount(const std::string& strUser, const _TyAccount& account) const
 {
 	db::_TyDBPtr pDB = CDBEngine::InstanceRef().GetDBPtr(db::em_database::mysql);
-	if (nullptr == pDB || !IsAccountValid(account))
+	if (nullptr == pDB || !IsAccountValid(account) || !m_account_service || !m_account_service->IsVerified(strUser, account))
 	{
 		return false;
 	}

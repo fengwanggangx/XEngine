@@ -464,7 +464,7 @@ void CStrategyService::OnAccountReady(const _TyAccount& account)
 	}
 }
 
-bool CStrategyService::OnRequest(const CRequest& req)
+bool CStrategyService::OnRequest(const CRequest& req, const AccountScope& scope)
 {
 	std::lock_guard<std::mutex> operationLock(m_operations_mutex);
 	if (!req.IsStrategy())
@@ -473,6 +473,41 @@ bool CStrategyService::OnRequest(const CRequest& req)
 		return false;
 	}
 	_TyRequest type = req.GetType();
+	if (type != _TyRequest::STRATEGY_QUERY && type != _TyRequest::STRATEGY_RUNTIME_QUERY)
+	{
+		_TyAccount account;
+		if (type == _TyRequest::STRATEGY_ADD)
+		{
+			account = FmtAccount(req.GetData().strategy());
+		}
+		else
+		{
+			// Resolve the stored binding under the same lock as the mutation.
+			std::uint64_t id = 0;
+			if (type == _TyRequest::STRATEGY_MODIFY)
+			{
+				id = req.GetData().strategy().strategy_id();
+			}
+			else if (!utility::to_number(req.GetExtraData("strategy_id"), id))
+			{
+				id = 0;
+			}
+			auto dbConn = CDBEngine::InstanceRef().GetDBPtr(db::em_database::mysql);
+			if (id && dbConn)
+			{
+				const auto& table = dbConn->ExecQuery("SELECT account_identity FROM table_strategy WHERE strategy_id=" + std::to_string(id));
+				if (!table.m_rows.empty())
+				{
+					DecodeAccount(db::to_string(table.m_rows.front().at(0)), account);
+				}
+			}
+		}
+		if (!scope.contains(account))
+		{
+			net::SendError(req.GetConnectionId(), req, 1114, "Verified strategy account required");
+			return false;
+		}
+	}
 	if (_TyRequest::STRATEGY_ACTION == type)
 	{
 		return ActionStrategy(req);
@@ -483,7 +518,7 @@ bool CStrategyService::OnRequest(const CRequest& req)
 	}
 	if (_TyRequest::STRATEGY_QUERY == type)
 	{
-		return QueryStrategies(req);
+		return QueryStrategies(req, scope);
 	}
 	if (_TyRequest::STRATEGY_MODIFY == type)
 	{
@@ -495,7 +530,7 @@ bool CStrategyService::OnRequest(const CRequest& req)
 	}
 	if (_TyRequest::STRATEGY_RUNTIME_QUERY == type)
 	{
-		return QueryRuntime(req);
+		return QueryRuntime(req, scope);
 	}
 	if ((_TyRequest::STRATEGY_START == type) || (_TyRequest::STRATEGY_PAUSE == type) || (_TyRequest::STRATEGY_STOP == type))
 	{
@@ -705,7 +740,7 @@ bool CStrategyService::ModifyStrategy(const CRequest& req)
 	return net::SendRequest(req.GetConnectionId(), response);
 }
 
-bool CStrategyService::QueryStrategies(const CRequest& req) const
+bool CStrategyService::QueryStrategies(const CRequest& req, const AccountScope& scope) const
 {
 	db::_TyDBPtr pDB = CDBEngine::InstanceRef().GetDBPtr(db::em_database::mysql);
 	if (nullptr == pDB)
@@ -718,7 +753,7 @@ bool CStrategyService::QueryStrategies(const CRequest& req) const
 	for (const db::_TyRow& row : table.m_rows)
 	{
 		request::StrategyInfo* pInfo = strategies.add_strategies();
-		if (!FillStrategyInfo(row, *pInfo))
+		if (!FillStrategyInfo(row, *pInfo) || !scope.contains(FmtAccount(*pInfo)))
 		{
 			strategies.mutable_strategies()->RemoveLast();
 		}
@@ -779,7 +814,7 @@ bool CStrategyService::DeleteStrategy(const CRequest& req)
 	return SendStrategyResponse(req, "strategy deleted");
 }
 
-bool CStrategyService::QueryRuntime(const CRequest& req) const
+bool CStrategyService::QueryRuntime(const CRequest& req, const AccountScope& scope) const
 {
 	CRequest response;
 	response.SetId(req.GetId());
@@ -794,6 +829,11 @@ bool CStrategyService::QueryRuntime(const CRequest& req) const
 	request::StrategyRuntimeList list;
 	for (const auto& snapshot : snapshots)
 	{
+		const auto runtime = FindRuntime(snapshot.m_id);
+		if (!runtime || !scope.contains(runtime->m_config.m_account))
+		{
+			continue;
+		}
 		request::StrategyRuntimeRecord* pRecord = list.add_runtimes();
 		pRecord->set_strategy_id(snapshot.m_id);
 		pRecord->set_state(static_cast<int>(snapshot.m_state));

@@ -35,6 +35,8 @@ public:
 	bool IsInUse(const _TyAccount& account) const;
 	void OnBrokerEvent(const trade::CCounterEvent& event);
 	bool OnRequest(const CRequest& req, const std::string& actor);
+	bool IsVerified(const std::string& actor, const _TyAccount& account) const;
+	void Revoke(const std::string& actor, const _TyAccount& account);
 	void SetAccountStateHandler(_TyAccountStateHandler&& handler);
 	void OnBrokerState(SessionState state, const std::string& reason = {});
 	const std::string& GetLastError() const;
@@ -71,6 +73,8 @@ private:
 	std::unordered_map<_TyRequestId, CPending> m_pending;
 	CSession* m_session{ nullptr };
 	mutable std::shared_mutex m_accounts_mutex;
+	// Zero denotes a verified binding. A pending login is identified by its server-assigned ID.
+	std::map<std::pair<std::string, _TyAccount>, _TyRequestId> m_bindings;
 	std::map<_TyAccount, CAccountRuntime> m_accounts;
 	_TyRequestNotify m_push_handler;
 	_TyAccountStateHandler m_account_state_handler;

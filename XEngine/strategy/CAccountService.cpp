@@ -1,6 +1,7 @@
 #include "CAccountService.h"
 #include "../common/container.h"
 #include "../trade/TradeProtocol.h"
+#include "../request/request.pb.h"
 #include "../network/CNetTools.h"
 #include <algorithm>
 #include <charconv>
@@ -162,6 +163,7 @@ void CAccountService::OnBrokerState(SessionState state, const std::string&)
 	{
 		std::unique_lock<std::shared_mutex> lock(m_accounts_mutex);
 		++m_broker_connect_id;
+		m_bindings.clear();
 		for (const auto& entry : m_accounts)
 		{
 			accounts.emplace_back(entry.first);
@@ -280,14 +282,49 @@ bool CAccountService::OnRequest(const CRequest& req, const std::string& actor)
 	return bQueued;
 }
 
+bool CAccountService::IsVerified(const std::string& actor, const _TyAccount& account) const
+{
+	std::shared_lock lock(m_accounts_mutex);
+	const auto it = m_bindings.find({ actor, account });
+	return it != m_bindings.end() && it->second == 0;
+}
+
+void CAccountService::Revoke(const std::string& actor, const _TyAccount& account)
+{
+	std::unique_lock lock(m_accounts_mutex);
+	m_bindings.erase({ actor, account });
+}
+
 bool CAccountService::OnAccountReply(const CRequest& origin, const CRequest& reply)
 {
 	_TyAccount account;
+	if (_TyRequest::TRADE_ACCOUNT_LOGIN == origin.GetType() && FmtAccount(origin, account))
+	{
+		const auto& wire = reply.GetData().counter_reply();
+		std::unique_lock lock(m_accounts_mutex);
+		auto it = m_bindings.find({ origin.GetExtraData("actor"), account });
+		if (it != m_bindings.end() && it->second == reply.GetId() && reply.GetId() != 0)
+		{
+			if (!reply.GetErrorInfo() && reply.GetData().has_counter_reply() && !wire.error_code()
+				&& wire.operation() == static_cast<int>(trade::Operation::Login) && FmtAccount(wire) == account)
+			{
+				it->second = 0;
+			}
+			else
+			{
+				m_bindings.erase(it);
+			}
+		}
+	}
 	bool bDisconnecting = _TyRequest::TRADE_ACCOUNT_DISCONNECT == origin.GetType() && FmtAccount(origin, account);
 	if (bDisconnecting)
 	{
 		if (!reply.GetErrorInfo().has_value())
 		{
+			{
+				std::unique_lock lock(m_accounts_mutex);
+				std::erase_if(m_bindings, [&account](const auto& item) { return item.first.second == account; });
+			}
 			trade::CCounterEvent event;
 			event.m_kind = trade::EventTy::Session;
 			event.m_account = account;
@@ -389,6 +426,12 @@ bool CAccountService::SendRequest(CRequest&& request)
 		if (4096 <= m_pending.size())
 		{
 			return false;
+		}
+		_TyAccount account;
+		if (_TyRequest::TRADE_ACCOUNT_LOGIN == request.GetType() && FmtAccount(origin, account))
+		{
+			std::unique_lock accountLock(m_accounts_mutex);
+			m_bindings[{ origin.GetExtraData("actor"), account }] = nId;
 		}
 		m_pending.emplace(nId, CPending{ std::move(origin), std::chrono::steady_clock::now() + std::chrono::seconds(_TyRequest::TRADE_ACCOUNT_LOGIN == request.GetType() ? 60 : 15) });
 	}

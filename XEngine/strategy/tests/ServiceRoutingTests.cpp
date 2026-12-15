@@ -354,6 +354,32 @@ public:
 		TestMarketRouting(event, engine, market, strategies);
 		engine.OnRequest(authentication);
 		_TyAccount account{ 1, "000123" };
+		{
+			CRequest login;
+			login.SetConnectionId(7070);
+			login.SetType(_TyRequest::TRADE_ACCOUNT_LOGIN);
+			login.SetExtraData("actor", "tester");
+			WriteAccountIdentity(account, login);
+			CRequest reply;
+			reply.SetId(7001);
+			reply.SetType(_TyRequest::TRADE_ACCOUNT_LOGIN);
+			trade::CCounterReply wire;
+			wire.m_operation = trade::Operation::Login;
+			wire.m_account = account;
+			trade::protocol::WriteReply(wire, reply);
+			accounts.m_bindings[{ "tester", account }] = 7002;
+			accounts.OnAccountReply(login, reply);
+			Check(!accounts.IsVerified("tester", account), "late login cannot supersede new login");
+			reply.SetId(7002);
+			accounts.Revoke("tester", account);
+			accounts.OnAccountReply(login, reply);
+			Check(!accounts.IsVerified("tester", account), "removed binding cannot be revived by reply");
+			accounts.m_bindings[{ "tester", account }] = 7002;
+			accounts.OnAccountReply(login, reply);
+			Check(accounts.IsVerified("tester", account) && !accounts.IsVerified("other", account), "login grants only its actor");
+			Check(!accounts.IsVerified("tester", { 2, "000123" }) && !accounts.IsVerified("tester", { 1, "123" }), "broker and leading zeros remain distinct");
+			accounts.Revoke("tester", account);
+		}
 		CAccountInfo entry;
 		entry = FmtAccountInfo(account);
 		entry.m_state = TradeAccountState::Connected;

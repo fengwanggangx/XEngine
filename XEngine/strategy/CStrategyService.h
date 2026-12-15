@@ -137,7 +137,8 @@ public:
 
 public:
 	bool Initialize();
-	bool OnRequest(const CRequest& req);
+	using AccountScope = std::unordered_set<_TyAccount, CAccountHash>;
+	bool OnRequest(const CRequest& req, const AccountScope& scope);
 	bool RemoveStrategy(_TyStrategyId id);
 	bool CreateStrategy(const CStrategyConfig& config);
 	IStrategy* CreateStrategy(const std::string& strType) const;
@@ -179,9 +180,9 @@ private:
 	bool DeleteStrategy(const CRequest& req);
 	bool ControlStrategy(const CRequest& req);
 	void AddRoutes(const CStrategyConfig& cfg);
-	bool QueryRuntime(const CRequest& req) const;
+	bool QueryRuntime(const CRequest& req, const AccountScope& scope) const;
 	void RemoveRoutes(const CStrategyConfig& cfg);
-	bool QueryStrategies(const CRequest& req) const;
+	bool QueryStrategies(const CRequest& req, const AccountScope& scope) const;
 	static std::string GetMarketKey(const CRequest& req);
 	static bool IsFinishedOrderStatus(OrderStatus status);
 	bool CancelOrder(_TyStrategyId id, _TyOrderId orderId);
