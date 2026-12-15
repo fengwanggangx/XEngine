@@ -188,8 +188,9 @@ public:
 			data.mutable_quote()->mutable_security()->set_symbol("600000");
 			marketReply.SetData(data);
 			Check(market.OnReply(marketReply) && responses.size() == 1 &&
-				responses.back().GetData().ai_chat_response().status() == request::ai::ChatResponse::FAILED &&
-				!responses.back().GetData().ai_chat_response().has_result(), "wrong symbol must not become follow-up context");
+					  responses.back().GetData().ai_chat_response().status() == request::ai::ChatResponse::FAILED &&
+					  !responses.back().GetData().ai_chat_response().has_result(),
+				"wrong symbol must not become follow-up context");
 			responses.clear();
 			responseIds.clear();
 			sent.clear();
@@ -333,9 +334,8 @@ public:
 			upstream.SetType(_TyRequest::MARKET_STOCK_SCREEN_QUERY);
 			upstream.SetId(sent.back().GetId());
 			upstream.SetExtraData("screen_rows", CRequest::_TyExtraRows{
-				{ { "code", "600519" }, { "exchange", "SSE" } },
-				{ { "code", "000001" }, { "exchange", "SZSE" } }
-			});
+													 { { "code", "600519" }, { "exchange", "SSE" } },
+													 { { "code", "000001" }, { "exchange", "SZSE" } } });
 			upstream.SetExtraData("match_count", "2");
 			upstream.SetExtraData("missing_data_count", "1");
 			upstream.SetExtraData("universe_count", "3");
@@ -469,7 +469,8 @@ public:
 			Check(market.OnReply(quoteReply), "stale quote completes position analysis");
 			const request::ai::PositionSummary& partial = responses.back().GetData().ai_chat_response().result().position_summary();
 			Check(1 == partial.rows_size() && 1 == partial.unpriced_count() && !partial.has_market_value() &&
-				!partial.rows(0).has_weight_percent(), "stale quote cannot produce position totals or weights");
+					  !partial.rows(0).has_weight_percent(),
+				"stale quote cannot produce position totals or weights");
 			sent.clear();
 			responses.clear();
 			responseIds.clear();

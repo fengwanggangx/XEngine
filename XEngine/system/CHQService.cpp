@@ -191,8 +191,8 @@ std::string CHQService::GetQueryKey(const CRequest& req) const
 	if (_TyRequest::MARKET_STOCK_SCREEN_QUERY == type)
 	{
 		return req.GetTypeName() + ":" + req.GetExtraData("breakout_days") + ":" +
-			req.GetExtraData("minimum_volume_ratio") + ":" + req.GetExtraData("exclude_st") + ":" +
-			req.GetExtraData("sort_by_volume_ratio");
+			   req.GetExtraData("minimum_volume_ratio") + ":" + req.GetExtraData("exclude_st") + ":" +
+			   req.GetExtraData("sort_by_volume_ratio");
 	}
 	if (_TyRequest::MARKET_QUOTE_QUERY == type)
 	{

@@ -277,7 +277,7 @@ namespace net
 			return false;
 		}
 
-		return evbuffer_add(pBuffer, data, nLength) == 0;
+		return 0 == evbuffer_add(pBuffer, data, nLength);
 	}
 
 	bool CNetPool::SendRequest(net::_TyConnectionId id, const CRequest& request)

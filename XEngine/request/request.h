@@ -73,7 +73,7 @@ namespace request
 		class ChatRequest;
 		class CancelRequest;
 		class ChatResponse;
-	}
+	} // namespace ai
 
 	class ExecutionRules;
 	class RequestData;

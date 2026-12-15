@@ -16,7 +16,7 @@ namespace
 	};
 
 	using _TyPythonObject = std::unique_ptr<PyObject, CPythonDeleter>;
-}
+} // namespace
 
 CAIPythonRuntime::~CAIPythonRuntime()
 {

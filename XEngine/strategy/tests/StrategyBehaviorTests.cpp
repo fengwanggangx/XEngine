@@ -359,7 +359,8 @@ namespace
 	void TestDailyCloseAge(CIndicator& indicator)
 	{
 		constexpr std::int64_t close = 1797231600000LL;
-		auto daily = [](int daysAgo, int price) {
+		auto daily = [](int daysAgo, int price)
+		{
 			auto bar = Bar(1, price);
 			bar.set_channel(hqmarket::market::v1::CHANNEL_BAR_1D);
 			bar.set_end_time_ms(close - daysAgo * 86400000LL);
@@ -382,9 +383,13 @@ namespace
 				context.Quote(strategy, 400);
 				strategy.OnHistory({ daily(5, 300), daily(4, 200), daily(3, 100) });
 				if (push)
+				{
 					strategy.OnBar(daily(0, 1000));
+				}
 				else
+				{
 					strategy.OnHistory({ daily(0, 1000) });
+				}
 				Check(context.m_orders.size() == (delay == 5000 ? 1u : 0u), "daily bar age boundary");
 				strategy.OnBar(daily(0, 1000));
 				Check(context.m_orders.size() == (delay == 5000 ? 1u : 0u), "daily replay ignored");

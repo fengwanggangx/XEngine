@@ -286,7 +286,7 @@ bool CAccountService::IsVerified(const std::string& actor, const _TyAccount& acc
 {
 	std::shared_lock lock(m_accounts_mutex);
 	const auto it = m_bindings.find({ actor, account });
-	return it != m_bindings.end() && it->second == 0;
+	return it != m_bindings.end() && 0 == it->second;
 }
 
 void CAccountService::Revoke(const std::string& actor, const _TyAccount& account)
@@ -300,13 +300,13 @@ bool CAccountService::OnAccountReply(const CRequest& origin, const CRequest& rep
 	_TyAccount account;
 	if (_TyRequest::TRADE_ACCOUNT_LOGIN == origin.GetType() && FmtAccount(origin, account))
 	{
+		_TyRequestId id = reply.GetId();
 		const auto& wire = reply.GetData().counter_reply();
 		std::unique_lock lock(m_accounts_mutex);
-		auto it = m_bindings.find({ origin.GetExtraData("actor"), account });
-		if (it != m_bindings.end() && it->second == reply.GetId() && reply.GetId() != 0)
+		const auto it = m_bindings.find({ origin.GetExtraData("actor"), account });
+		if (it != m_bindings.end() && 0 != id && id == it->second)
 		{
-			if (!reply.GetErrorInfo() && reply.GetData().has_counter_reply() && !wire.error_code()
-				&& wire.operation() == static_cast<int>(trade::Operation::Login) && FmtAccount(wire) == account)
+			if (!reply.GetErrorInfo().has_value() && reply.GetData().has_counter_reply() && 0 == wire.error_code() && static_cast<int>(trade::Operation::Login) == wire.operation() && FmtAccount(wire) == account)
 			{
 				it->second = 0;
 			}
@@ -323,7 +323,10 @@ bool CAccountService::OnAccountReply(const CRequest& origin, const CRequest& rep
 		{
 			{
 				std::unique_lock lock(m_accounts_mutex);
-				std::erase_if(m_bindings, [&account](const auto& item) { return item.first.second == account; });
+				std::erase_if(m_bindings, [&account](const auto& item)
+				{
+					return item.first.second == account;
+				});
 			}
 			trade::CCounterEvent event;
 			event.m_kind = trade::EventTy::Session;
