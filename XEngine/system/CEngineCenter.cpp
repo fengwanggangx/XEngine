@@ -662,13 +662,12 @@ bool CEngineCenter::HandleTradeAccountRequest(net::_TyConnectionId id, const CRe
 			return false;
 		}
 		std::string strSite = req.GetExtraData("site");
-		std::string strPassword = req.GetExtraData("password");
-		if (strSite.empty() || 64 < strSite.size() || strPassword.empty() || 128 < strPassword.size())
+		if (strSite.empty() || 64 < strSite.size())
 		{
-			SendResponse(req, InvalidRequest, "站点或交易密码无效");
+			SendResponse(req, InvalidRequest, "站点无效");
 			return false;
 		}
-		std::string strSql = "INSERT INTO table_account(user_id,broker_id,account,site,broker_name,account_name,password) VALUES(" + strUserId + "," + std::to_string(account.first) + "," + utility::Utf8Literal(account.second) + "," + utility::Utf8Literal(strSite) + "," + utility::Utf8Literal(req.GetExtraData("broker_name")) + "," + utility::Utf8Literal(account.second) + "," + utility::Utf8Literal(strPassword) + ") ON DUPLICATE KEY UPDATE site=VALUES(site),broker_name=VALUES(broker_name),password=VALUES(password)";
+		std::string strSql = "INSERT INTO table_account(user_id,broker_id,account,site,broker_name,account_name,password) VALUES(" + strUserId + "," + std::to_string(account.first) + "," + utility::Utf8Literal(account.second) + "," + utility::Utf8Literal(strSite) + "," + utility::Utf8Literal(req.GetExtraData("broker_name")) + "," + utility::Utf8Literal(account.second) + ",'') ON DUPLICATE KEY UPDATE site=VALUES(site),broker_name=VALUES(broker_name),password=VALUES(password)";
 		if (0 != pDB->ExecUpdate(strSql))
 		{
 			SendResponse(req, StorageUnavailable, "保存交易账户失败");
@@ -678,7 +677,7 @@ bool CEngineCenter::HandleTradeAccountRequest(net::_TyConnectionId id, const CRe
 		SendResponse(req, 0, "交易账户已保存");
 		return true;
 	}
-	const db::CTable& table = pDB->ExecQuery("SELECT site,password FROM table_account WHERE " + strWhere + " LIMIT 1");
+	const db::CTable& table = pDB->ExecQuery("SELECT site FROM table_account WHERE " + strWhere + " LIMIT 1");
 	if (table.m_columns.empty())
 	{
 		SendResponse(req, StorageUnavailable, "读取交易账户失败");
@@ -707,9 +706,14 @@ bool CEngineCenter::HandleTradeAccountRequest(net::_TyConnectionId id, const CRe
 	}
 	if (_TyRequest::TRADE_ACCOUNT_LOGIN == type)
 	{
+		std::string password = req.GetExtraData("password");
+		if (password.empty() || 128 < password.size())
+		{
+			SendResponse(req, InvalidRequest, "连接时请输入有效交易密码");
+			return false;
+		}
 		CRequest login = req;
 		login.SetExtraData("site", db::to_string(table.m_rows.front().at(0)));
-		login.SetExtraData("password", db::to_string(table.m_rows.front().at(1)));
 		return m_account_service->OnRequest(login, strUser);
 	}
 	if (!m_account_service->IsVerified(strUser, account))

@@ -415,6 +415,10 @@ bool CAccountService::SendRequest(CRequest&& request)
 	}
 	std::uint64_t nId = CRequest().GetId();
 	CRequest origin = request;
+	if (_TyRequest::TRADE_ACCOUNT_LOGIN == request.GetType())
+	{
+		origin.SetExtraData("password", "");
+	}
 	request.SetExtraData("source_request_id", std::to_string(request.GetId()));
 	request.SetId(nId);
 	{
