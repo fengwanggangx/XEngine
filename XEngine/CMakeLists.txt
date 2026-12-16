@@ -72,6 +72,11 @@ add_test(NAME service_routing_tests COMMAND service_routing_tests)
 add_test(NAME multi_security_routing_tests COMMAND service_routing_tests multi-security)
 set_tests_properties(service_routing_tests PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/service-routing-runtime" TIMEOUT 30)
 
+add_executable(mysql_checkout_tests database/tests/MySqlCheckoutTests.cpp)
+target_link_libraries(mysql_checkout_tests PRIVATE xengine_support)
+add_test(NAME mysql_checkout_tests COMMAND mysql_checkout_tests)
+set_tests_properties(mysql_checkout_tests PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 30)
+
 # Offline transport double; all subscription logic is the production implementation.
 add_executable(market_subscription_tests system/tests/MarketSubscriptionTests.cpp ai/CAIService.cpp system/CHQService.cpp system/CSubscriptionMgr.cpp)
 target_link_libraries(market_subscription_tests PRIVATE xengine_support)

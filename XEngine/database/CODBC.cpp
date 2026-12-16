@@ -186,10 +186,6 @@ namespace db
 				{
 					if ((nullptr != v) && (status::free == v->m_status))
 					{
-						if ((em_database::mysql == t) && !static_cast<CMySQL*>(v.get())->IsOpen())
-						{
-							continue;
-						}
 						v->m_status = status::busy;
 						pDB = v.get();
 						break;
@@ -203,7 +199,12 @@ namespace db
 			return nullptr;
 		}
 
-		return _TyDBPtr(pDB, std::move(releasor));
+		_TyDBPtr connection(pDB, std::move(releasor));
+		if ((em_database::mysql == t) && !static_cast<CMySQL*>(pDB)->PrepareForCheckout())
+		{
+			return nullptr;
+		}
+		return connection;
 	}
 
 	std::size_t CODBC::Count(em_database t) const

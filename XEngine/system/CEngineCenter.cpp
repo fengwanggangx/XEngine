@@ -205,6 +205,11 @@ bool CEngineCenter::Login(const CRequest& req, std::string& strToken)
 
 	std::string strSql = "SELECT user_id, user FROM table_user WHERE user=" + utility::Utf8Literal(strUser) + " AND password_hash=UNHEX(SHA2(CONCAT(password_salt,UNHEX('" + utility::ToHex(strPassword) + "')),256)) AND status=1 LIMIT 1";
 	const db::CTable& table = db->ExecQuery(strSql);
+	if (table.m_columns.empty())
+	{
+		SendResponse(req, StorageUnavailable, "用户数据库暂不可用");
+		return false;
+	}
 	if (table.m_rows.empty())
 	{
 		SendResponse(req, InvalidCredentials, "账号或密码错误");

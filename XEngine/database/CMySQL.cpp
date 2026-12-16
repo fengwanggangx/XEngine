@@ -29,13 +29,20 @@ namespace db
 			CLogger::Write(Level::Error, "database", "MySQL database name is invalid");
 			return 1;
 		}
+		m_param = param;
+		return Open(param);
+	}
+
+	int CMySQL::Open(const CConnectParam& param)
+	{
+		if (nullptr != m_db)
+		{
+			mysql_close(m_db);
+		}
+		m_db = mysql_init(nullptr);
 		if (nullptr == m_db)
 		{
-			m_db = mysql_init(nullptr);
-			if (nullptr == m_db)
-			{
-				return 1;
-			}
+			return 1;
 		}
 
 		// Reconnection would silently discard transactions and session-owned locks.
@@ -89,10 +96,16 @@ namespace db
 		return (nullptr != m_db) && (0 == mysql_ping(m_db));
 	}
 
-	bool CMySQL::IsOpen()
+	bool CMySQL::PrepareForCheckout()
 	{
 		std::lock_guard<std::mutex> lock(m_db_mutex);
-		return nullptr != m_db;
+		if (IsValid())
+		{
+			return true;
+		}
+		// Only replace sessions between leases, never during a transaction or a named lock.
+		CLogger::Write(Level::Warning, "database", "Reopening unavailable MySQL connection on checkout");
+		return m_param.has_value() && (0 == Open(*m_param));
 	}
 
 	int CMySQL::Close()
